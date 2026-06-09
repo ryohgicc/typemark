@@ -67,6 +67,10 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Local Data")
                     .font(.headline)
+                if controller.isRefreshingHealth {
+                    Text("Refreshing...")
+                        .foregroundStyle(.secondary)
+                }
                 if let health = controller.healthSummary {
                     Text("Root exists: \(health.rootExists ? "Yes" : "No")")
                     Text("Logs: \(health.logCount)")

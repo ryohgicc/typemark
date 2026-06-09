@@ -14,6 +14,7 @@ final class MenuBarController: ObservableObject {
     @Published private(set) var lastErrorMessage: String?
     @Published private(set) var healthSummary: TypeMarkHealthSummary?
     @Published private(set) var currentMonthSummary: MonthlyStatsSummary?
+    @Published private(set) var isRefreshingHealth = false
     @Published private(set) var lastExportSummary: ExportSummary?
     @Published private(set) var lastCleanupSummary: RetentionCleanupResult?
     @Published private(set) var lastCapturedInputKind: String?
@@ -24,6 +25,7 @@ final class MenuBarController: ObservableObject {
     private let recorder: TypeMarkRecorder
     private let inputMonitor: InputMonitor
     private var autosaveTimer: Timer?
+    private var healthRefreshTask: Task<Void, Never>?
     private var settingsWindowController: NSWindowController?
 
     init() {
@@ -199,13 +201,34 @@ final class MenuBarController: ObservableObject {
     }
 
     func refreshHealthSummary() {
-        do {
-            healthSummary = try TypeMarkHealthStore(rootDirectory: rootDirectory).summary()
-            currentMonthSummary = try StatsStore(rootDirectory: rootDirectory).monthlySummary(monthContaining: Date())
-            lastErrorMessage = nil
-        } catch {
-            recordError("Health refresh failed: \(error.localizedDescription)")
+        guard healthRefreshTask == nil else { return }
+        isRefreshingHealth = true
+        let rootDirectory = rootDirectory
+        healthRefreshTask = Task {
+            do {
+                let health = try await Task.detached {
+                    try TypeMarkHealthStore(rootDirectory: rootDirectory).summary()
+                }.value
+                let monthlySummary = try await Task.detached {
+                    try StatsStore(rootDirectory: rootDirectory).monthlySummary(monthContaining: Date())
+                }.value
+                guard !Task.isCancelled else { return }
+                healthSummary = health
+                currentMonthSummary = monthlySummary
+                lastErrorMessage = nil
+            } catch {
+                guard !Task.isCancelled else { return }
+                recordError("Health refresh failed: \(error.localizedDescription)")
+            }
+            isRefreshingHealth = false
+            healthRefreshTask = nil
         }
+    }
+
+    private func cancelHealthRefresh() {
+        healthRefreshTask?.cancel()
+        healthRefreshTask = nil
+        isRefreshingHealth = false
     }
 
     func cleanupKeepingLastNinetyDays() {
@@ -220,6 +243,7 @@ final class MenuBarController: ObservableObject {
 
     func quit() {
         stopAutosaveTimer()
+        cancelHealthRefresh()
         inputMonitor.stop()
         persistCurrentDay()
         NSApplication.shared.terminate(nil)
