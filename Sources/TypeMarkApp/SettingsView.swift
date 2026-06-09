@@ -10,212 +10,215 @@ struct SettingsView: View {
     @State private var exportRangeError: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Text("TypeMark Settings")
-                .font(.title2)
-                .fontWeight(.semibold)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                Text("TypeMark Settings")
+                    .font(.title2)
+                    .fontWeight(.semibold)
 
-            HStack {
-                Label(
-                    controller.hasInputPermission ? "Input permission granted" : "Input permission needed",
-                    systemImage: controller.hasInputPermission ? "checkmark.circle.fill" : "exclamationmark.triangle.fill"
-                )
-                .foregroundStyle(controller.hasInputPermission ? .green : .orange)
+                HStack {
+                    Label(
+                        controller.hasInputPermission ? "Input permission granted" : "Input permission needed",
+                        systemImage: controller.hasInputPermission ? "checkmark.circle.fill" : "exclamationmark.triangle.fill"
+                    )
+                    .foregroundStyle(controller.hasInputPermission ? .green : .orange)
 
-                Spacer()
+                    Spacer()
 
-                Button("Refresh") {
-                    controller.refreshPermissionState()
-                    controller.refreshHealthSummary()
+                    Button("Refresh") {
+                        controller.refreshPermissionState()
+                        controller.refreshHealthSummary()
+                    }
                 }
-            }
 
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Log Directory")
-                    .font(.headline)
-                Text(controller.rootDirectory.path)
-                    .font(.system(.body, design: .monospaced))
-                    .textSelection(.enabled)
-            }
-
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Runtime Status")
-                    .font(.headline)
-                Text("Last input: \(format(controller.lastInputAt))")
-                Text("Last save: \(format(controller.lastSavedAt))")
-                Text("Last saved words: \(controller.lastSavedWordCount.map(String.init) ?? "None")")
-                if let url = controller.lastSavedMarkdownURL {
-                    Text(url.path)
-                        .font(.system(.caption, design: .monospaced))
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Log Directory")
+                        .font(.headline)
+                    Text(controller.rootDirectory.path)
+                        .font(.system(.body, design: .monospaced))
                         .textSelection(.enabled)
                 }
-                if let error = controller.lastErrorMessage {
-                    Text(error)
-                        .foregroundStyle(.red)
-                }
-            }
 
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Capture Test")
-                    .font(.headline)
-                Text("Last captured input type: \(controller.lastCapturedInputKind ?? "None")")
-                Text("Last captured app: \(controller.lastCapturedAppName ?? "None")")
-                Text("Last captured window: \(controller.lastCapturedWindowTitle ?? "None")")
-                    .lineLimit(2)
-            }
-
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Readiness Doctor")
-                    .font(.headline)
-                if let report = controller.doctorReport {
-                    Label(
-                        report.summary,
-                        systemImage: report.isReadyForCapture ? "checkmark.circle.fill" : "exclamationmark.triangle.fill"
-                    )
-                    .foregroundStyle(report.isReadyForCapture ? .green : .orange)
-
-                    ForEach(report.checks, id: \.id) { check in
-                        Text("\(check.id): \(check.result.rawValue) - \(check.message)")
-                            .font(.caption)
-                            .foregroundStyle(check.result == .actionRequired ? .orange : .secondary)
-                    }
-                } else {
-                    Text("Run Refresh to load readiness checks")
-                        .foregroundStyle(.secondary)
-                }
-            }
-
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Local Data")
-                    .font(.headline)
-                if controller.isRefreshingHealth {
-                    Text("Refreshing...")
-                        .foregroundStyle(.secondary)
-                }
-                if let health = controller.healthSummary {
-                    Text("Root exists: \(health.rootExists ? "Yes" : "No")")
-                    Text("Logs: \(health.logCount)")
-                    Text("Stats files: \(health.statsCount)")
-                    Text("Exports: \(health.exportCount)")
-                    Text("Latest log: \(health.latestLogName ?? "None")")
-                } else {
-                    Text("Health summary not loaded")
-                        .foregroundStyle(.secondary)
-                }
-                if let cleanup = controller.lastCleanupSummary {
-                    Text("Last cleanup: \(cleanup.deletedLogCount) logs, \(cleanup.deletedStatsCount) stats, \(cleanup.deletedExportCount) exports")
-                        .foregroundStyle(.secondary)
-                }
-            }
-
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Current Month")
-                    .font(.headline)
-                if let summary = controller.currentMonthSummary {
-                    Text("Days: \(summary.dayCount)")
-                    Text("Words: \(summary.totalWordCount)")
-                    Text("Active minutes: \(summary.totalActiveMinutes)")
-                    Text("Filtered segments: \(summary.totalFilteredSegmentCount)")
-                    Text("Skipped segments: \(summary.totalSkippedSegmentCount)")
-                } else {
-                    Text("Stats summary not loaded")
-                        .foregroundStyle(.secondary)
-                }
-            }
-
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Last Operations")
-                    .font(.headline)
-                if let export = controller.lastExportSummary {
-                    Text("Export: \(export.format), \(export.redaction), \(export.fileCount) file\(export.fileCount == 1 ? "" : "s")")
-                    if let url = export.firstURL {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Runtime Status")
+                        .font(.headline)
+                    Text("Last input: \(format(controller.lastInputAt))")
+                    Text("Last save: \(format(controller.lastSavedAt))")
+                    Text("Last saved words: \(controller.lastSavedWordCount.map(String.init) ?? "None")")
+                    if let url = controller.lastSavedMarkdownURL {
                         Text(url.path)
                             .font(.system(.caption, design: .monospaced))
                             .textSelection(.enabled)
-                            .lineLimit(2)
                     }
-                } else {
-                    Text("Export: None")
-                        .foregroundStyle(.secondary)
-                }
-
-                if let cleanup = controller.lastCleanupSummary {
-                    Text("Cleanup: \(cleanup.deletedLogCount) logs, \(cleanup.deletedStatsCount) stats, \(cleanup.deletedExportCount) exports")
-                } else {
-                    Text("Cleanup: None")
-                        .foregroundStyle(.secondary)
-                }
-            }
-
-            HStack {
-                Button("Request Permission") {
-                    controller.requestInputPermission()
-                }
-
-                Button("Open Privacy Settings") {
-                    controller.openPrivacySettings()
-                }
-
-                Button("Open Logs Folder") {
-                    controller.openLogsFolder()
-                }
-            }
-
-            Divider()
-
-            HStack {
-                Picker("Export Format", selection: $exportFormat) {
-                    ForEach(ExportFormatSelection.allCases) { format in
-                        Text(format.label).tag(format.rawValue)
+                    if let error = controller.lastErrorMessage {
+                        Text(error)
+                            .foregroundStyle(.red)
                     }
                 }
-                .pickerStyle(.segmented)
-                .frame(width: 210)
 
-                Picker("Redaction", selection: $exportRedaction) {
-                    ForEach(ExportRedactionSelection.allCases) { redaction in
-                        Text(redaction.label).tag(redaction.rawValue)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Capture Test")
+                        .font(.headline)
+                    Text("Last captured input type: \(controller.lastCapturedInputKind ?? "None")")
+                    Text("Last captured app: \(controller.lastCapturedAppName ?? "None")")
+                    Text("Last captured window: \(controller.lastCapturedWindowTitle ?? "None")")
+                        .lineLimit(2)
+                }
+
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Readiness Doctor")
+                        .font(.headline)
+                    if let report = controller.doctorReport {
+                        Label(
+                            report.summary,
+                            systemImage: report.isReadyForCapture ? "checkmark.circle.fill" : "exclamationmark.triangle.fill"
+                        )
+                        .foregroundStyle(report.isReadyForCapture ? .green : .orange)
+
+                        ForEach(report.checks, id: \.id) { check in
+                            Text("\(check.id): \(check.result.rawValue) - \(check.message)")
+                                .font(.caption)
+                                .foregroundStyle(check.result == .actionRequired ? .orange : .secondary)
+                        }
+                    } else {
+                        Text("Run Refresh to load readiness checks")
+                            .foregroundStyle(.secondary)
                     }
                 }
-                .pickerStyle(.segmented)
-                .frame(width: 210)
 
-                Button("Export Last 7 Days") {
-                    controller.exportLastSevenDays(
-                        format: selectedExportFormat.coreFormat,
-                        redaction: selectedExportRedaction.coreRedaction
-                    )
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Local Data")
+                        .font(.headline)
+                    if controller.isRefreshingHealth {
+                        Text("Refreshing...")
+                            .foregroundStyle(.secondary)
+                    }
+                    if let health = controller.healthSummary {
+                        Text("Root exists: \(health.rootExists ? "Yes" : "No")")
+                        Text("Logs: \(health.logCount)")
+                        Text("Stats files: \(health.statsCount)")
+                        Text("Exports: \(health.exportCount)")
+                        Text("Latest log: \(health.latestLogName ?? "None")")
+                    } else {
+                        Text("Health summary not loaded")
+                            .foregroundStyle(.secondary)
+                    }
+                    if let cleanup = controller.lastCleanupSummary {
+                        Text("Last cleanup: \(cleanup.deletedLogCount) logs, \(cleanup.deletedStatsCount) stats, \(cleanup.deletedExportCount) exports")
+                            .foregroundStyle(.secondary)
+                    }
                 }
 
-                TextField("From", text: $exportStartDate)
-                    .textFieldStyle(.roundedBorder)
-                    .frame(width: 96)
-
-                TextField("Through", text: $exportEndDate)
-                    .textFieldStyle(.roundedBorder)
-                    .frame(width: 96)
-
-                Button("Export Range") {
-                    exportSelectedRange()
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Current Month")
+                        .font(.headline)
+                    if let summary = controller.currentMonthSummary {
+                        Text("Days: \(summary.dayCount)")
+                        Text("Words: \(summary.totalWordCount)")
+                        Text("Active minutes: \(summary.totalActiveMinutes)")
+                        Text("Filtered segments: \(summary.totalFilteredSegmentCount)")
+                        Text("Skipped segments: \(summary.totalSkippedSegmentCount)")
+                    } else {
+                        Text("Stats summary not loaded")
+                            .foregroundStyle(.secondary)
+                    }
                 }
 
-                Button("Clean Up Older Than 90 Days") {
-                    controller.cleanupKeepingLastNinetyDays()
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Last Operations")
+                        .font(.headline)
+                    if let export = controller.lastExportSummary {
+                        Text("Export: \(export.format), \(export.redaction), \(export.fileCount) file\(export.fileCount == 1 ? "" : "s")")
+                        if let url = export.firstURL {
+                            Text(url.path)
+                                .font(.system(.caption, design: .monospaced))
+                                .textSelection(.enabled)
+                                .lineLimit(2)
+                        }
+                    } else {
+                        Text("Export: None")
+                            .foregroundStyle(.secondary)
+                    }
+
+                    if let cleanup = controller.lastCleanupSummary {
+                        Text("Cleanup: \(cleanup.deletedLogCount) logs, \(cleanup.deletedStatsCount) stats, \(cleanup.deletedExportCount) exports")
+                    } else {
+                        Text("Cleanup: None")
+                            .foregroundStyle(.secondary)
+                    }
                 }
 
-                Button("Write Diagnostic Sample") {
-                    controller.writeDiagnosticSample()
+                HStack {
+                    Button("Request Permission") {
+                        controller.requestInputPermission()
+                    }
+
+                    Button("Open Privacy Settings") {
+                        controller.openPrivacySettings()
+                    }
+
+                    Button("Open Logs Folder") {
+                        controller.openLogsFolder()
+                    }
                 }
 
-                Spacer()
+                Divider()
+
+                HStack {
+                    Picker("Export Format", selection: $exportFormat) {
+                        ForEach(ExportFormatSelection.allCases) { format in
+                            Text(format.label).tag(format.rawValue)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .frame(width: 210)
+
+                    Picker("Redaction", selection: $exportRedaction) {
+                        ForEach(ExportRedactionSelection.allCases) { redaction in
+                            Text(redaction.label).tag(redaction.rawValue)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .frame(width: 210)
+
+                    Button("Export Last 7 Days") {
+                        controller.exportLastSevenDays(
+                            format: selectedExportFormat.coreFormat,
+                            redaction: selectedExportRedaction.coreRedaction
+                        )
+                    }
+
+                    TextField("From", text: $exportStartDate)
+                        .textFieldStyle(.roundedBorder)
+                        .frame(width: 96)
+
+                    TextField("Through", text: $exportEndDate)
+                        .textFieldStyle(.roundedBorder)
+                        .frame(width: 96)
+
+                    Button("Export Range") {
+                        exportSelectedRange()
+                    }
+
+                    Button("Clean Up Older Than 90 Days") {
+                        controller.cleanupKeepingLastNinetyDays()
+                    }
+
+                    Button("Write Diagnostic Sample") {
+                        controller.writeDiagnosticSample()
+                    }
+
+                    Spacer()
+                }
+
+                if let exportRangeError {
+                    Text(exportRangeError)
+                        .foregroundStyle(.red)
+                }
             }
-
-            if let exportRangeError {
-                Text(exportRangeError)
-                    .foregroundStyle(.red)
-            }
+            .padding(24)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(24)
         .frame(width: 860, height: 780)
     }
 
