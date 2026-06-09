@@ -5,7 +5,7 @@ Use this file to record the local macOS checks from `docs/manual-qa.md`.
 ## Run Metadata
 - Local run date: 2026-06-10
 - macOS version: 15.5
-- Prepared from commit: dc453be
+- Prepared from commit: a8dc3ff
 - App path: `/Users/apple/Documents/typemark/dist/TypeMark.app`
 - Data directory: `/Users/apple/Documents/TypeMark QA Logs`
 - Diagnostic log: `/Users/apple/Documents/TypeMark QA Logs/2026-06-09.md`

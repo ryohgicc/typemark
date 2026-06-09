@@ -89,7 +89,7 @@ After granting Accessibility permission, you can run the repeatable smoke test i
 TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs" scripts/capture_smoke.sh
 ```
 
-Expected: the script prints `Capture smoke passed`, including the test phrase and log path. If TypeMark lacks Accessibility permission, it prints `hasInputPermission=false` and exits without waiting.
+Expected: the script prints `Capture smoke passed`, including the test phrase and log path. If TypeMark lacks Accessibility permission, it prints `accessibility=actionRequired` and exits without waiting.
 `typemark doctor` should print `readyForCapture=true` after the app has permission and has observed input.
 Settings Readiness Doctor should show the same ready/blocker summary without displaying typed characters.
 
