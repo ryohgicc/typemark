@@ -52,7 +52,7 @@ doctor_output="$(TYPEMARK_ROOT="$QA_ROOT" dist/TypeMark.app/Contents/Resources/t
 if printf '%s\n' "$doctor_output" | rg -q "accessibility=actionRequired"; then
   printf '%s\n' "$doctor_output" >&2
   echo "TypeMark does not have Accessibility permission." >&2
-  echo "Open TypeMark Settings, request permission, enable TypeMark in Privacy & Security > Accessibility, then rerun this script." >&2
+  echo "Choose Request Permission from the TypeMark menu bar item, or run scripts/permission_setup.sh --run-smoke." >&2
   exit 1
 fi
 
@@ -92,7 +92,7 @@ for _ in {1..20}; do
   if printf '%s\n' "$doctor_output" | rg -q "accessibility=actionRequired"; then
     printf '%s\n' "$doctor_output" >&2
     echo "TypeMark does not have Accessibility permission." >&2
-    echo "Open TypeMark Settings, request permission, enable TypeMark in Privacy & Security > Accessibility, then rerun this script." >&2
+    echo "Choose Request Permission from the TypeMark menu bar item, or run scripts/permission_setup.sh --run-smoke." >&2
     exit 1
   fi
 
@@ -108,5 +108,5 @@ done
 echo "Capture smoke did not find the typed phrase in today's log." >&2
 echo "phrase=$PHRASE" >&2
 echo "log=$LOG_FILE" >&2
-echo "If this is the first run, grant Accessibility permission to TypeMark and rerun this script." >&2
+echo "If this is the first run, grant Accessibility permission to TypeMark or run scripts/permission_setup.sh --run-smoke." >&2
 exit 1

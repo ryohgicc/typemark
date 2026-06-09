@@ -16,7 +16,7 @@ open dist/TypeMark.app
 
 echo "TypeMark launched from: $ROOT_DIR/dist/TypeMark.app"
 echo
-echo "If this is the first launch, open TypeMark from the menu bar,"
-echo "then grant Accessibility permission in macOS Privacy & Security."
+echo "If this is the first launch, choose Request Permission from the TypeMark menu bar item,"
+echo "or run: TYPEMARK_ROOT=\"${TYPEMARK_ROOT:-$HOME/Documents/TypeMark QA Logs}\" scripts/permission_setup.sh"
 echo
 dist/TypeMark.app/Contents/Resources/typemark health
