@@ -76,6 +76,8 @@ TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs" dist/TypeMark.app/Contents/Reso
 - Expected: `swift run typemark stats --month YYYY-MM` prints `skippedSegments` without storing skipped text.
 
 ## Redaction
+Core redaction behavior is covered by `scripts/acceptance_cli.sh` and unit tests. Use this manual section as an app UI smoke test.
+
 - In a normal editor, type a disposable email and fake secret such as `qa@example.com password=not-real-secret`.
 - Save by pausing recording or waiting for autosave.
 - Open today's log.
@@ -83,6 +85,8 @@ TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs" dist/TypeMark.app/Contents/Reso
 - Expected: current-month `Filtered segments` increases after a save.
 
 ## Export
+Core ZIP, Markdown, redacted export, and date-range selection behavior is covered by `scripts/acceptance_cli.sh`, `ExporterTests`, and `DateRangeTests`. Use this manual section as an app UI smoke test.
+
 - In Settings, choose `ZIP` and `Redacted`, then click `Export Last 7 Days`.
 - Expected: Finder selects a `.zip` export under the exports directory.
 - Expected: `Last Operations` shows `Export: ZIP, Redacted`.
@@ -98,6 +102,8 @@ TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs" dist/TypeMark.app/Contents/Reso
 - Expected: exported content is redacted.
 
 ## Cleanup
+Core cleanup behavior is covered by `scripts/acceptance_cli.sh` and `LogRetentionManagerTests`. Use this manual section as an app UI smoke test.
+
 - Click `Clean Up Older Than 90 Days`.
 - Expected: `Last Operations` shows cleanup counts.
 - Expected: `swift run typemark health` still succeeds.

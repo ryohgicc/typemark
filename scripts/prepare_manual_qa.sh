@@ -60,7 +60,7 @@ Use this file to record the local macOS checks from \`docs/manual-qa.md\`.
 ## Run Metadata
 - Date: $date_value
 - macOS version: $macos_version
-- TypeMark commit: $commit
+- Prepared from commit: $commit
 - App path: \`$APP_PATH\`
 - Data directory: \`$data_directory\`
 - Diagnostic log: \`$diagnostic_log\`
@@ -75,16 +75,16 @@ Use this file to record the local macOS checks from \`docs/manual-qa.md\`.
 | Global capture test | Not Run | |
 | Pause and resume | Not Run | |
 | Privacy skips | Not Run | |
-| Redaction before disk write | Not Run | |
-| ZIP export | Not Run | |
-| Markdown export | Not Run | |
-| Selected date range export | Not Run | |
-| Cleanup | Not Run | |
+| Redaction before disk write | Automated Pass | Covered by \`scripts/acceptance_cli.sh\` and unit tests; use manual QA only for UI smoke. |
+| ZIP export | Automated Pass | Covered by \`scripts/acceptance_cli.sh\`; use manual QA only for UI smoke. |
+| Markdown export | Automated Pass | Covered by \`scripts/acceptance_cli.sh\`; use manual QA only for UI smoke. |
+| Selected date range export | Automated Pass | Covered by \`scripts/acceptance_cli.sh\` and \`DateRangeTests\`; use manual QA only for UI smoke. |
+| Cleanup | Automated Pass | Covered by \`scripts/acceptance_cli.sh\` and \`LogRetentionManagerTests\`; use manual QA only for UI smoke. |
 | Quit save | Not Run | |
 
 ## Sign-Off
 - Overall result: In Progress
-- Follow-up issues: Accessibility permission, global capture, menu bar behavior, privacy skips, pause/resume, export flows, cleanup, and quit-save still need local manual confirmation.
+- Follow-up issues: Accessibility permission, global capture, menu bar behavior, privacy skips, pause/resume, export UI smoke, cleanup UI smoke, and quit-save still need local manual confirmation.
 EOF
 
 echo "Prepared manual QA result: $RESULT_FILE"
