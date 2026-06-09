@@ -105,6 +105,7 @@ TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs" scripts/capture_smoke.sh
 ```
 
 Finish any remaining visual UI checks in `docs/manual-qa.md` on the target Mac.
+Use `scripts/check_manual_qa_result.sh` as the final manual QA sign-off gate after `docs/manual-qa-result.md` has been updated.
 
 ## Repository Hygiene
 

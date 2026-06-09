@@ -127,7 +127,17 @@ After granting Accessibility permission to TypeMark, run the local capture smoke
 TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs" scripts/capture_smoke.sh
 ```
 
+On success, the smoke test also updates `docs/manual-qa-result.md` for Accessibility permission, global capture, and quit-save evidence.
+
 If capture fails, run `TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs" swift run typemark doctor` to see the current local blocker.
+
+Before calling the local v1 run complete, make the remaining manual checklist rows pass and run:
+
+```bash
+scripts/record_manual_qa_result.sh --area "Pause and resume" --result Pass --notes "Paused text absent; resumed text present; pause duration updated."
+scripts/record_manual_qa_result.sh --overall-result Pass
+scripts/check_manual_qa_result.sh
+```
 
 For global keyboard capture and Accessibility permission validation, follow [docs/manual-qa.md](docs/manual-qa.md).
 For requirement-by-requirement v1 coverage, see [docs/v1-audit.md](docs/v1-audit.md).

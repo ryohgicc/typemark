@@ -2,6 +2,12 @@
 
 Use this checklist for local macOS validation that cannot be fully proven by unit tests, especially global keyboard capture and Accessibility permission behavior.
 Record the result in `docs/manual-qa-result.md` after running the checklist.
+You can record individual manual rows without hand-editing Markdown:
+
+```bash
+scripts/record_manual_qa_result.sh --area "Pause and resume" --result Pass --notes "Paused text absent; resumed text present; pause duration updated."
+scripts/record_manual_qa_result.sh --overall-result Pass
+```
 
 ## Preconditions
 - Prepare a local run. This builds and launches the app, writes a diagnostic sample, prints health output, and pre-fills `docs/manual-qa-result.md` with run metadata:
@@ -90,6 +96,7 @@ TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs" scripts/capture_smoke.sh
 ```
 
 Expected: the script prints `Capture smoke passed`, including the test phrase and log path. If TypeMark lacks Accessibility permission, it prints `accessibility=actionRequired` and exits without waiting.
+On success, the script updates `docs/manual-qa-result.md` for Accessibility permission, global capture, and quit-save evidence.
 `typemark doctor` should print `readyForCapture=true` after the app has permission and has observed input.
 Settings Readiness Doctor should show the same ready/blocker summary without displaying typed characters.
 

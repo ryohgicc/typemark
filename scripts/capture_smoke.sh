@@ -97,6 +97,7 @@ for _ in {1..20}; do
   fi
 
   if [[ -f "$LOG_FILE" ]] && rg -q --fixed-strings "$PHRASE" "$LOG_FILE"; then
+    scripts/update_manual_qa_capture_result.sh --phrase "$PHRASE" --log "$LOG_FILE"
     echo "Capture smoke passed."
     echo "phrase=$PHRASE"
     echo "log=$LOG_FILE"
