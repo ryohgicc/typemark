@@ -164,42 +164,55 @@ struct SettingsView: View {
 
                 Divider()
 
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Export")
+                        .font(.headline)
+
+                    HStack {
+                        Picker("Export Format", selection: $exportFormat) {
+                            ForEach(ExportFormatSelection.allCases) { format in
+                                Text(format.label).tag(format.rawValue)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .frame(width: 210)
+
+                        Picker("Redaction", selection: $exportRedaction) {
+                            ForEach(ExportRedactionSelection.allCases) { redaction in
+                                Text(redaction.label).tag(redaction.rawValue)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .frame(width: 210)
+
+                        Button("Export Last 7 Days") {
+                            controller.exportLastSevenDays(
+                                format: selectedExportFormat.coreFormat,
+                                redaction: selectedExportRedaction.coreRedaction
+                            )
+                        }
+
+                        Spacer()
+                    }
+
+                    HStack {
+                        TextField("From", text: $exportStartDate)
+                            .textFieldStyle(.roundedBorder)
+                            .frame(width: 120)
+
+                        TextField("Through", text: $exportEndDate)
+                            .textFieldStyle(.roundedBorder)
+                            .frame(width: 120)
+
+                        Button("Export Range") {
+                            exportSelectedRange()
+                        }
+
+                        Spacer()
+                    }
+                }
+
                 HStack {
-                    Picker("Export Format", selection: $exportFormat) {
-                        ForEach(ExportFormatSelection.allCases) { format in
-                            Text(format.label).tag(format.rawValue)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    .frame(width: 210)
-
-                    Picker("Redaction", selection: $exportRedaction) {
-                        ForEach(ExportRedactionSelection.allCases) { redaction in
-                            Text(redaction.label).tag(redaction.rawValue)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    .frame(width: 210)
-
-                    Button("Export Last 7 Days") {
-                        controller.exportLastSevenDays(
-                            format: selectedExportFormat.coreFormat,
-                            redaction: selectedExportRedaction.coreRedaction
-                        )
-                    }
-
-                    TextField("From", text: $exportStartDate)
-                        .textFieldStyle(.roundedBorder)
-                        .frame(width: 96)
-
-                    TextField("Through", text: $exportEndDate)
-                        .textFieldStyle(.roundedBorder)
-                        .frame(width: 96)
-
-                    Button("Export Range") {
-                        exportSelectedRange()
-                    }
-
                     Button("Clean Up Older Than 90 Days") {
                         controller.cleanupKeepingLastNinetyDays()
                     }
