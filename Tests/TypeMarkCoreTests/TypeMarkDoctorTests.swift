@@ -16,6 +16,7 @@ struct TypeMarkDoctorTests {
         let report = TypeMarkDoctor().report(health: health, runtimeStatus: nil)
 
         #expect(!report.isReadyForCapture)
+        #expect(report.summary == "Launch TypeMark to continue setup.")
         #expect(report.checks.contains {
             $0.id == "runtime-status" &&
                 $0.result == .warning &&
@@ -47,6 +48,7 @@ struct TypeMarkDoctorTests {
         let report = TypeMarkDoctor().report(health: health, runtimeStatus: status)
 
         #expect(!report.isReadyForCapture)
+        #expect(report.summary == "Grant Accessibility permission to enable capture.")
         #expect(report.checks.contains {
             $0.id == "accessibility" &&
                 $0.result == .actionRequired &&
@@ -78,6 +80,7 @@ struct TypeMarkDoctorTests {
         let report = TypeMarkDoctor().report(health: health, runtimeStatus: status)
 
         #expect(report.isReadyForCapture)
+        #expect(report.summary == "TypeMark is ready for capture.")
         #expect(report.checks.allSatisfy { $0.result != .actionRequired })
     }
 }

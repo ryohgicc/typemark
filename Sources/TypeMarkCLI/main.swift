@@ -170,6 +170,7 @@ enum TypeMarkCLI {
         let runtimeStatus = try RuntimeStatusStore(rootDirectory: root).read()
         let report = TypeMarkDoctor().report(health: health, runtimeStatus: runtimeStatus)
 
+        print("summary=\(report.summary)")
         print("readyForCapture=\(report.isReadyForCapture)")
         for check in report.checks {
             print("\(check.id)=\(check.result.rawValue) \(check.message)")

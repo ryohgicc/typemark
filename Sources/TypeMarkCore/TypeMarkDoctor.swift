@@ -19,10 +19,12 @@ public struct DoctorCheck: Codable, Equatable, Sendable {
 }
 
 public struct DoctorReport: Codable, Equatable, Sendable {
+    public let summary: String
     public let isReadyForCapture: Bool
     public let checks: [DoctorCheck]
 
-    public init(isReadyForCapture: Bool, checks: [DoctorCheck]) {
+    public init(summary: String, isReadyForCapture: Bool, checks: [DoctorCheck]) {
+        self.summary = summary
         self.isReadyForCapture = isReadyForCapture
         self.checks = checks
     }
@@ -50,7 +52,11 @@ public struct TypeMarkDoctor {
                     message: "Launch TypeMark to write runtime status before capture testing."
                 )
             )
-            return DoctorReport(isReadyForCapture: false, checks: checks)
+            return DoctorReport(
+                summary: "Launch TypeMark to continue setup.",
+                isReadyForCapture: false,
+                checks: checks
+            )
         }
 
         checks.append(
@@ -95,11 +101,26 @@ public struct TypeMarkDoctor {
             checks.append(DoctorCheck(id: "last-error", result: .warning, message: message))
         }
 
-        return DoctorReport(
-            isReadyForCapture: runtimeStatus.isRecording &&
+        let isReadyForCapture = runtimeStatus.isRecording &&
                 runtimeStatus.hasInputPermission &&
                 runtimeStatus.lastInputAt != nil &&
-                runtimeStatus.lastErrorMessage == nil,
+                runtimeStatus.lastErrorMessage == nil
+        let summary: String
+        if !runtimeStatus.hasInputPermission {
+            summary = "Grant Accessibility permission to enable capture."
+        } else if !runtimeStatus.isRecording {
+            summary = "Resume recording to enable capture."
+        } else if runtimeStatus.lastInputAt == nil {
+            summary = "Type in another app to confirm capture."
+        } else if runtimeStatus.lastErrorMessage != nil {
+            summary = "Resolve the latest TypeMark error."
+        } else {
+            summary = "TypeMark is ready for capture."
+        }
+
+        return DoctorReport(
+            summary: summary,
+            isReadyForCapture: isReadyForCapture,
             checks: checks
         )
     }

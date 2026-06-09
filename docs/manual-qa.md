@@ -52,6 +52,7 @@ TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs" dist/TypeMark.app/Contents/Reso
 - Enable TypeMark. If TypeMark was already open, quit and reopen the app bundle.
 - Return to TypeMark Settings and click `Refresh`.
 - Expected: Settings shows `Input permission granted`. Returning to the app should refresh this automatically; `Refresh` is the fallback check.
+- Expected: Settings Readiness Doctor no longer says `Grant Accessibility permission to enable capture`.
 
 ## Diagnostic Write
 - Click `Write Diagnostic Sample`.
@@ -78,6 +79,7 @@ TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs" scripts/capture_smoke.sh
 
 Expected: the script prints `Capture smoke passed`, including the test phrase and log path. If TypeMark lacks Accessibility permission, it prints `hasInputPermission=false` and exits without waiting.
 `typemark doctor` should print `readyForCapture=true` after the app has permission and has observed input.
+Settings Readiness Doctor should show the same ready/blocker summary without displaying typed characters.
 
 ## Pause And Resume
 - Click `Pause Recording` from the menu bar.

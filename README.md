@@ -11,7 +11,7 @@ swift run TypeMarkApp
 
 The menu bar item opens controls for pause/resume, settings, today's log, the logs folder, and export.
 It also shows recent runtime status: last input time, last save time, today's saved word count, and the most recent error.
-Settings shows local data health and current-month stats, including filtered/skipped privacy counts, can clean up data older than 90 days, lets exports use ZIP or Markdown for the last seven days or a selected date range, can choose redacted or original export content, shows recent export/cleanup results, and shows a privacy-safe capture test status without displaying typed characters.
+Settings shows a readiness doctor, local data health, current-month stats, filtered/skipped privacy counts, cleanup for data older than 90 days, ZIP or Markdown export for the last seven days or a selected date range, redacted or original export content, recent export/cleanup results, and a privacy-safe capture test status without displaying typed characters.
 
 ## Build A Local App
 

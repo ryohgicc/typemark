@@ -65,6 +65,27 @@ struct SettingsView: View {
             }
 
             VStack(alignment: .leading, spacing: 6) {
+                Text("Readiness Doctor")
+                    .font(.headline)
+                if let report = controller.doctorReport {
+                    Label(
+                        report.summary,
+                        systemImage: report.isReadyForCapture ? "checkmark.circle.fill" : "exclamationmark.triangle.fill"
+                    )
+                    .foregroundStyle(report.isReadyForCapture ? .green : .orange)
+
+                    ForEach(report.checks, id: \.id) { check in
+                        Text("\(check.id): \(check.result.rawValue) - \(check.message)")
+                            .font(.caption)
+                            .foregroundStyle(check.result == .actionRequired ? .orange : .secondary)
+                    }
+                } else {
+                    Text("Run Refresh to load readiness checks")
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            VStack(alignment: .leading, spacing: 6) {
                 Text("Local Data")
                     .font(.headline)
                 if controller.isRefreshingHealth {

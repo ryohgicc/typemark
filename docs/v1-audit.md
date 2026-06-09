@@ -66,6 +66,7 @@ This audit maps the v1 requirements to current evidence in the repository. Autom
 |---|---:|---|
 | Menu controls: pause/resume, request permission, privacy settings, open today, logs folder, settings, quit | Verified + Manual QA Required | `Sources/TypeMarkApp/TypeMarkApp.swift`; `scripts/check_app_shell.sh`; `docs/manual-qa.md` |
 | Settings show runtime status | Verified | `SettingsView` Runtime Status |
+| Settings show readiness doctor | Verified + Manual QA Required | `TypeMarkDoctor`; `TypeMarkDoctorTests`; `MenuBarController.doctorReport`; `SettingsView` Readiness Doctor |
 | Settings show local data health | Verified | `TypeMarkHealthStore`; `HealthStoreTests`; `latestLogUsesLogDateRatherThanModificationTime()`; `SettingsView` Local Data |
 | Settings show current-month stats, filtered/skipped counts | Verified | `MenuBarController.currentMonthSummary`; `SettingsView` Current Month |
 | Settings show recent export/cleanup results | Verified | `lastExportSummary`, `lastCleanupSummary`; `SettingsView` Last Operations |

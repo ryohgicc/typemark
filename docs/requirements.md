@@ -5,6 +5,7 @@ TypeMark v1 is a macOS-native menu bar app for local typing journals and product
 ## V1 Requirements
 - The app must expose visible menu bar controls for recording, pausing, requesting Accessibility permission, opening privacy settings, opening today's log, opening the logs folder, settings, and quit.
 - The app must expose runtime status for last input, last save, saved word count, and recent write/export errors.
+- Settings must expose a readiness doctor that summarizes capture readiness and the next local blocker.
 - Settings must expose local data health for log, stats, export, and latest-log state.
 - Settings must expose current-month productivity and privacy stats, including filtered and skipped segment counts.
 - Settings must provide a visible local cleanup action for data older than the default retention window.

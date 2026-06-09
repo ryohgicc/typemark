@@ -20,6 +20,7 @@ final class MenuBarController: ObservableObject {
     @Published private(set) var lastCapturedInputKind: String?
     @Published private(set) var lastCapturedAppName: String?
     @Published private(set) var lastCapturedWindowTitle: String?
+    @Published private(set) var doctorReport: DoctorReport?
 
     let rootDirectory: URL
     private let recorder: TypeMarkRecorder
@@ -220,6 +221,10 @@ final class MenuBarController: ObservableObject {
                 guard !Task.isCancelled else { return }
                 healthSummary = health
                 currentMonthSummary = monthlySummary
+                doctorReport = try? TypeMarkDoctor().report(
+                    health: health,
+                    runtimeStatus: runtimeStatusStore.read()
+                )
                 lastErrorMessage = nil
             } catch {
                 guard !Task.isCancelled else { return }
