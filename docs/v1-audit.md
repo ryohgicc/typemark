@@ -127,5 +127,5 @@ Runtime logs are stored outside this repository under the TypeMark documents dir
 ## Remaining Before Calling V1 Complete
 
 - Run `docs/manual-qa.md` on a real local macOS session with Accessibility permission granted.
-- Decide whether to commit the current untracked project files on `codex/typemark-v1`.
+- Record the manual QA result in `docs/manual-qa-result.md`.
 - Optional distribution work remains out of v1: Developer ID signing, notarization, installer packaging, and App Store review.

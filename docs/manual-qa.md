@@ -1,6 +1,7 @@
 # TypeMark Manual QA
 
 Use this checklist for local macOS validation that cannot be fully proven by unit tests, especially global keyboard capture and Accessibility permission behavior.
+Record the result in `docs/manual-qa-result.md` after running the checklist.
 
 ## Preconditions
 - Build the local app bundle:
