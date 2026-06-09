@@ -8,6 +8,7 @@ cd "$ROOT_DIR"
 
 swift test
 swift build
+scripts/check_no_network.sh
 scripts/build_app.sh
 codesign --verify --deep --strict dist/TypeMark.app
 swift run typemark health

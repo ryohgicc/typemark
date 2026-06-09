@@ -13,7 +13,7 @@ This audit maps the v1 requirements to current evidence in the repository. Autom
 |---|---:|---|
 | macOS-first native Swift/SwiftUI app | Verified | `Package.swift`, `Sources/TypeMarkApp/TypeMarkApp.swift` |
 | Menu bar app as primary UI | Verified | `MenuBarExtra` in `Sources/TypeMarkApp/TypeMarkApp.swift`; bundle `LSUIElement` in `Resources/TypeMarkApp/Info.plist` |
-| No cloud sync, no network requests by default | Verified | No networking dependencies or URLSession usage in `Sources`; v1 scope in `AGENTS.md` |
+| No cloud sync, no network requests by default | Verified | `scripts/check_no_network.sh` scans `Package.swift`, `Sources`, and `scripts`; `scripts/verify.sh` runs the guard; v1 scope in `AGENTS.md` |
 | Local development app bundle | Verified | `scripts/build_app.sh`; `codesign --verify --deep --strict dist/TypeMark.app` |
 | Notarized distribution | Documented Limit | README states the local bundle is ad-hoc signed and not notarized |
 
@@ -91,6 +91,7 @@ This audit maps the v1 requirements to current evidence in the repository. Autom
 Run these before handing the build to a user:
 
 ```bash
+scripts/check_no_network.sh
 scripts/verify.sh
 scripts/verify.sh --launch-smoke
 ```
