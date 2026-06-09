@@ -80,6 +80,13 @@ if ! printf '%s\n' "$runtime_output" | rg -q "runtimeStatus=missing"; then
   exit 1
 fi
 
+doctor_output="$("$TYPEMARK_CLI" doctor)"
+if ! printf '%s\n' "$doctor_output" | rg -q "readyForCapture=false"; then
+  echo "Doctor output should report capture as not ready before the app writes runtime status." >&2
+  echo "$doctor_output" >&2
+  exit 1
+fi
+
 stats_output="$("$TYPEMARK_CLI" stats --month "$month")"
 if ! printf '%s\n' "$stats_output" | rg -q "apps=TypeMark Diagnostics"; then
   echo "Stats output did not include diagnostic app distribution." >&2

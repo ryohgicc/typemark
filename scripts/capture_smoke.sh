@@ -48,9 +48,9 @@ if ! pgrep -f "dist/TypeMark.app/Contents/MacOS/TypeMarkApp|TypeMark.app/Content
   exit 1
 fi
 
-status_output="$(TYPEMARK_ROOT="$QA_ROOT" dist/TypeMark.app/Contents/Resources/typemark runtime-status || true)"
-if printf '%s\n' "$status_output" | rg -q "hasInputPermission=false"; then
-  printf '%s\n' "$status_output" >&2
+doctor_output="$(TYPEMARK_ROOT="$QA_ROOT" dist/TypeMark.app/Contents/Resources/typemark doctor || true)"
+if printf '%s\n' "$doctor_output" | rg -q "accessibility=actionRequired"; then
+  printf '%s\n' "$doctor_output" >&2
   echo "TypeMark does not have Accessibility permission." >&2
   echo "Open TypeMark Settings, request permission, enable TypeMark in Privacy & Security > Accessibility, then rerun this script." >&2
   exit 1
@@ -88,9 +88,9 @@ tell application "TypeMark" to quit
 APPLESCRIPT
 
 for _ in {1..20}; do
-  status_output="$(TYPEMARK_ROOT="$QA_ROOT" dist/TypeMark.app/Contents/Resources/typemark runtime-status || true)"
-  if printf '%s\n' "$status_output" | rg -q "hasInputPermission=false"; then
-    printf '%s\n' "$status_output" >&2
+  doctor_output="$(TYPEMARK_ROOT="$QA_ROOT" dist/TypeMark.app/Contents/Resources/typemark doctor || true)"
+  if printf '%s\n' "$doctor_output" | rg -q "accessibility=actionRequired"; then
+    printf '%s\n' "$doctor_output" >&2
     echo "TypeMark does not have Accessibility permission." >&2
     echo "Open TypeMark Settings, request permission, enable TypeMark in Privacy & Security > Accessibility, then rerun this script." >&2
     exit 1

@@ -25,7 +25,7 @@ This audit maps the v1 requirements to current evidence in the repository. Autom
 | Global keyboard listening | Manual QA Required | `NSEvent.addGlobalMonitorForEvents(matching: .keyDown)` in `Sources/TypeMarkApp/InputMonitor.swift`; `scripts/capture_smoke.sh`; `docs/manual-qa.md` Capture Test |
 | Recording can pause/resume from menu bar | Verified + Manual QA Required | `toggleRecording()` in `MenuBarController`; `pausingPreventsNewTextFromBeingRecorded()` test; manual pause/resume checklist |
 | Does not persist raw key events | Verified | Recorder accepts `TextInput` and only writes reconstructed `TextSegment.text`; no raw event persistence APIs |
-| Privacy-safe capture diagnostics | Verified + Manual QA Required | `TextInput.diagnosticKind`; `TextInputTests`; `RuntimeStatusStore`; Settings Capture Test |
+| Privacy-safe capture diagnostics | Verified + Manual QA Required | `TextInput.diagnosticKind`; `TextInputTests`; `RuntimeStatusStore`; `TypeMarkDoctor`; Settings Capture Test |
 
 ## Text Reconstruction And Segmentation
 
@@ -71,7 +71,7 @@ This audit maps the v1 requirements to current evidence in the repository. Autom
 | Settings show recent export/cleanup results | Verified | `lastExportSummary`, `lastCleanupSummary`; `SettingsView` Last Operations |
 | Settings choose ZIP or Markdown export for last seven days and selected ranges | Verified | `ExportFormatSelection`; `SettingsView`; `MenuBarController.export(from:through:format:redaction:)` |
 | Settings choose redacted or original export content | Verified | `ExportRedactionSelection`; `MenuBarController.export(from:through:format:redaction:)`; `exportResultPreservesSensitiveContentWhenRedactionIsNone()` |
-| CLI exposes health, stats, cleanup, export, diagnose, logs, runtime status | Verified | `Sources/TypeMarkCLI/main.swift`; runbook in `README.md` |
+| CLI exposes health, stats, cleanup, export, diagnose, logs, runtime status, doctor | Verified | `Sources/TypeMarkCLI/main.swift`; runbook in `README.md`; `TypeMarkDoctorTests` |
 
 ## Export And Cleanup
 

@@ -92,6 +92,12 @@ Show the app's privacy-safe runtime status:
 swift run typemark runtime-status
 ```
 
+Run the local readiness doctor:
+
+```bash
+swift run typemark doctor
+```
+
 Show monthly productivity stats:
 
 ```bash
@@ -113,6 +119,8 @@ After granting Accessibility permission to TypeMark, run the local capture smoke
 ```bash
 TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs" scripts/capture_smoke.sh
 ```
+
+If capture fails, run `TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs" swift run typemark doctor` to see the current local blocker.
 
 For global keyboard capture and Accessibility permission validation, follow [docs/manual-qa.md](docs/manual-qa.md).
 For requirement-by-requirement v1 coverage, see [docs/v1-audit.md](docs/v1-audit.md).

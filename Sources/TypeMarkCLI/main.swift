@@ -24,6 +24,8 @@ enum TypeMarkCLI {
             try health()
         case "runtime-status":
             try runtimeStatus()
+        case "doctor":
+            try doctor()
         case "logs":
             print(defaultRootDirectory().path)
         default:
@@ -162,6 +164,18 @@ enum TypeMarkCLI {
         """)
     }
 
+    private static func doctor() throws {
+        let root = defaultRootDirectory()
+        let health = try TypeMarkHealthStore(rootDirectory: root).summary()
+        let runtimeStatus = try RuntimeStatusStore(rootDirectory: root).read()
+        let report = TypeMarkDoctor().report(health: health, runtimeStatus: runtimeStatus)
+
+        print("readyForCapture=\(report.isReadyForCapture)")
+        for check in report.checks {
+            print("\(check.id)=\(check.result.rawValue) \(check.message)")
+        }
+    }
+
     private static func parse(_ arguments: [String]) -> [String: String] {
         var values: [String: String] = [:]
         var index = 0
@@ -230,6 +244,7 @@ enum TypeMarkCLI {
           typemark logs
           typemark health
           typemark runtime-status
+          typemark doctor
           typemark diagnose
           typemark export --from yyyy-MM-dd --through yyyy-MM-dd [--format zip|markdown] [--redaction basic|none]
           typemark cleanup --before yyyy-MM-dd

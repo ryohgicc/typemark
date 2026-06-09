@@ -39,6 +39,12 @@ TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs" dist/TypeMark.app/Contents/Reso
 TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs" dist/TypeMark.app/Contents/Resources/typemark runtime-status
 ```
 
+- Run the local readiness doctor:
+
+```bash
+TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs" dist/TypeMark.app/Contents/Resources/typemark doctor
+```
+
 ## Accessibility Permission
 - Open TypeMark Settings from the menu bar.
 - Click `Request Permission`.
@@ -71,6 +77,7 @@ TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs" scripts/capture_smoke.sh
 ```
 
 Expected: the script prints `Capture smoke passed`, including the test phrase and log path. If TypeMark lacks Accessibility permission, it prints `hasInputPermission=false` and exits without waiting.
+`typemark doctor` should print `readyForCapture=true` after the app has permission and has observed input.
 
 ## Pause And Resume
 - Click `Pause Recording` from the menu bar.
