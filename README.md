@@ -1,0 +1,99 @@
+# TypeMark
+
+TypeMark is a macOS-first local typing journal. It runs as a menu bar utility, reconstructs text from the user's own keyboard input, filters sensitive content locally, and writes readable Markdown logs for later productivity analysis.
+Sensitive windows such as password managers and detectable private/incognito browser contexts are skipped, and TypeMark records skipped counts without storing skipped text.
+
+## Run From Source
+
+```bash
+swift run TypeMarkApp
+```
+
+The menu bar item opens controls for pause/resume, settings, today's log, the logs folder, and export.
+It also shows recent runtime status: last input time, last save time, today's saved word count, and the most recent error.
+Settings shows local data health and current-month stats, including filtered/skipped privacy counts, can clean up data older than 90 days, lets exports use ZIP or Markdown for the last seven days or a selected date range, shows recent export/cleanup results, and shows a privacy-safe capture test status without displaying typed characters.
+
+## Build A Local App
+
+```bash
+scripts/build_app.sh
+open dist/TypeMark.app
+```
+
+Or build, launch, and print the active data directory in one step:
+
+```bash
+scripts/run_app.sh
+```
+
+On first launch, open TypeMark Settings from the menu bar item and grant Accessibility permission in macOS Privacy & Security.
+When you return to TypeMark after granting permission, the app refreshes its permission state automatically; if macOS still shows the old state, quit and reopen the app bundle.
+Use `Write Diagnostic Sample` before and after granting permission to confirm the local log pipeline is working.
+Use [docs/manual-qa.md](docs/manual-qa.md) for the full local macOS validation checklist.
+Use [docs/v1-audit.md](docs/v1-audit.md) to review v1 requirement coverage and remaining manual verification.
+
+## Logs And Export
+
+Print the active log directory:
+
+```bash
+swift run typemark logs
+```
+
+Export a redacted ZIP:
+
+```bash
+swift run typemark export --from 2024-01-01 --through 2024-01-07
+```
+
+Export redacted Markdown files:
+
+```bash
+swift run typemark export --from 2024-01-01 --through 2024-01-07 --format markdown
+```
+
+Date ranges use `yyyy-MM-dd` and must have `--from` before or equal to `--through`.
+
+Write a diagnostic sample to today's log:
+
+```bash
+swift run typemark diagnose
+```
+
+Delete logs, stats, and exports older than a cutoff:
+
+```bash
+swift run typemark cleanup --before 2024-01-01 --dry-run
+swift run typemark cleanup --before 2024-01-01
+swift run typemark cleanup --keep-days 90
+```
+
+Show local data health:
+
+```bash
+swift run typemark health
+```
+
+Show monthly productivity stats:
+
+```bash
+swift run typemark stats --month 2024-01
+```
+
+Logs default to `~/Documents/TypeMark/`. In this development checkout, TypeMark may use `~/Documents/TypeMark Logs/` to avoid colliding with the source directory on case-insensitive filesystems.
+
+## Verify
+
+```bash
+scripts/verify.sh
+scripts/verify.sh --launch-smoke
+```
+
+For global keyboard capture and Accessibility permission validation, follow [docs/manual-qa.md](docs/manual-qa.md).
+For requirement-by-requirement v1 coverage, see [docs/v1-audit.md](docs/v1-audit.md).
+
+## Current Limits
+
+- Real keyboard capture still requires local macOS Accessibility approval.
+- IME and rich-text reconstruction are best effort in v1.
+- The app is ad-hoc signed for local use, not notarized for distribution.

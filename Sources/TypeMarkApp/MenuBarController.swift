@@ -1,0 +1,277 @@
+import AppKit
+import Foundation
+import SwiftUI
+import TypeMarkCore
+
+@MainActor
+final class MenuBarController: ObservableObject {
+    @Published private(set) var isRecording = true
+    @Published private(set) var hasInputPermission = InputMonitor.hasPermission
+    @Published private(set) var lastInputAt: Date?
+    @Published private(set) var lastSavedAt: Date?
+    @Published private(set) var lastSavedMarkdownURL: URL?
+    @Published private(set) var lastSavedWordCount: Int?
+    @Published private(set) var lastErrorMessage: String?
+    @Published private(set) var healthSummary: TypeMarkHealthSummary?
+    @Published private(set) var currentMonthSummary: MonthlyStatsSummary?
+    @Published private(set) var lastExportSummary: ExportSummary?
+    @Published private(set) var lastCleanupSummary: RetentionCleanupResult?
+    @Published private(set) var lastCapturedInputKind: String?
+    @Published private(set) var lastCapturedAppName: String?
+    @Published private(set) var lastCapturedWindowTitle: String?
+
+    let rootDirectory: URL
+    private let recorder: TypeMarkRecorder
+    private let inputMonitor: InputMonitor
+    private var autosaveTimer: Timer?
+    private var settingsWindowController: NSWindowController?
+
+    init() {
+        self.rootDirectory = TypeMarkPaths.defaultRootDirectory()
+        self.recorder = TypeMarkRecorder(rootDirectory: rootDirectory)
+        self.inputMonitor = InputMonitor()
+
+        inputMonitor.onInput = { [weak self] input in
+            Task { @MainActor in
+                self?.handle(input)
+            }
+        }
+
+        if hasInputPermission {
+            inputMonitor.start()
+        }
+        startAutosaveTimer()
+    }
+
+    var statusTitle: String {
+        if !hasInputPermission {
+            return "TypeMark Needs Permission"
+        }
+        return isRecording ? "TypeMark Recording" : "TypeMark Paused"
+    }
+
+    var statusSystemImage: String {
+        if !hasInputPermission {
+            return "exclamationmark.triangle"
+        }
+        return isRecording ? "keyboard" : "pause.circle"
+    }
+
+    func toggleRecording() {
+        isRecording.toggle()
+        if isRecording {
+            recorder.resume()
+            inputMonitor.start()
+            startAutosaveTimer()
+        } else {
+            recorder.pause()
+            inputMonitor.stop()
+            stopAutosaveTimer()
+            persistCurrentDay()
+        }
+    }
+
+    func openTodayLog() {
+        persistCurrentDay()
+        if let lastSavedMarkdownURL {
+            NSWorkspace.shared.open(lastSavedMarkdownURL)
+            return
+        }
+
+        let today = Date()
+        let day = TypeMarkAppDateFormatting.dayFormatter.string(from: today)
+        let url = rootDirectory.appendingPathComponent(day).appendingPathExtension("md")
+        do {
+            try FileManager.default.createDirectory(at: rootDirectory, withIntermediateDirectories: true)
+            if !FileManager.default.fileExists(atPath: url.path) {
+                let emptyStats = DailyStats(
+                    date: today,
+                    wordCount: 0,
+                    activeMinutes: 0,
+                    appDistribution: [:],
+                    longestInputSessionSeconds: 0,
+                    pauseDurationSeconds: 0,
+                    filteredSegmentCount: 0,
+                    skippedSegmentCount: 0
+                )
+                _ = try MarkdownLogWriter(rootDirectory: rootDirectory)
+                    .writeDailyLog(date: today, segments: [], stats: emptyStats)
+            }
+            NSWorkspace.shared.open(url)
+        } catch {
+            recordError("Open today failed: \(error.localizedDescription)")
+        }
+    }
+
+    func openLogsFolder() {
+        try? FileManager.default.createDirectory(at: rootDirectory, withIntermediateDirectories: true)
+        NSWorkspace.shared.open(rootDirectory)
+    }
+
+    func openSettings() {
+        hasInputPermission = InputMonitor.hasPermission
+        refreshHealthSummary()
+        if settingsWindowController == nil {
+            let view = SettingsView(controller: self)
+            let window = NSWindow(
+                contentRect: NSRect(x: 0, y: 0, width: 860, height: 780),
+                styleMask: [.titled, .closable, .miniaturizable],
+                backing: .buffered,
+                defer: false
+            )
+            window.title = "TypeMark Settings"
+            window.center()
+            window.contentView = NSHostingView(rootView: view)
+            settingsWindowController = NSWindowController(window: window)
+        }
+        settingsWindowController?.showWindow(nil)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    func requestInputPermission() {
+        InputMonitor.requestPermission()
+        refreshPermissionState()
+    }
+
+    func openPrivacySettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+
+    func refreshPermissionState() {
+        hasInputPermission = InputMonitor.hasPermission
+        if hasInputPermission && isRecording {
+            inputMonitor.start()
+        }
+    }
+
+    func exportLastSevenDays(format: ExportFormat = .zip) {
+        let end = Date()
+        let start = Calendar.current.date(byAdding: .day, value: -6, to: end) ?? end
+        export(from: start, through: end, format: format)
+    }
+
+    func export(from startDate: Date, through endDate: Date, format: ExportFormat = .zip) {
+        do {
+            persistCurrentDay()
+            let exportsDirectory = rootDirectory.appendingPathComponent("exports", isDirectory: true)
+            let exporter = MarkdownExporter(logsDirectory: rootDirectory, exportDirectory: exportsDirectory)
+            let result = try exporter.export(from: startDate, through: endDate, format: format, redaction: .basic)
+            switch result {
+            case let .markdown(urls):
+                NSWorkspace.shared.activateFileViewerSelecting(urls)
+                lastExportSummary = ExportSummary(format: "Markdown", fileCount: urls.count, firstURL: urls.first)
+            case let .zip(url):
+                NSWorkspace.shared.activateFileViewerSelecting([url])
+                lastExportSummary = ExportSummary(format: "ZIP", fileCount: 1, firstURL: url)
+            }
+            lastErrorMessage = nil
+            refreshHealthSummary()
+        } catch {
+            recordError("Export failed: \(error.localizedDescription)")
+        }
+    }
+
+    func writeDiagnosticSample() {
+        do {
+            updateSavedState(try recorder.writeDiagnosticSample())
+            refreshHealthSummary()
+            openTodayLog()
+        } catch {
+            recordError("Diagnostic write failed: \(error.localizedDescription)")
+        }
+    }
+
+    func refreshHealthSummary() {
+        do {
+            healthSummary = try TypeMarkHealthStore(rootDirectory: rootDirectory).summary()
+            currentMonthSummary = try StatsStore(rootDirectory: rootDirectory).monthlySummary(monthContaining: Date())
+            lastErrorMessage = nil
+        } catch {
+            recordError("Health refresh failed: \(error.localizedDescription)")
+        }
+    }
+
+    func cleanupKeepingLastNinetyDays() {
+        do {
+            let cutoff = Calendar.current.date(byAdding: .day, value: -90, to: Date()) ?? Date()
+            lastCleanupSummary = try LogRetentionManager(rootDirectory: rootDirectory).cleanup(before: cutoff)
+            refreshHealthSummary()
+        } catch {
+            recordError("Cleanup failed: \(error.localizedDescription)")
+        }
+    }
+
+    func quit() {
+        stopAutosaveTimer()
+        inputMonitor.stop()
+        persistCurrentDay()
+        NSApplication.shared.terminate(nil)
+    }
+
+    private func handle(_ capturedInput: CapturedInput) {
+        guard isRecording else { return }
+        lastInputAt = Date()
+        lastCapturedInputKind = capturedInput.input.diagnosticKind
+        lastCapturedAppName = capturedInput.appName
+        lastCapturedWindowTitle = capturedInput.windowTitle
+        recorder.record(
+            capturedInput.input,
+            appName: capturedInput.appName,
+            windowTitle: capturedInput.windowTitle
+        )
+    }
+
+    private func startAutosaveTimer() {
+        stopAutosaveTimer()
+        autosaveTimer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                guard let self, self.isRecording else { return }
+                self.refreshPermissionState()
+                self.persistCurrentDay()
+            }
+        }
+    }
+
+    private func stopAutosaveTimer() {
+        autosaveTimer?.invalidate()
+        autosaveTimer = nil
+    }
+
+    private func persistCurrentDay() {
+        do {
+            updateSavedState(try recorder.persistDay())
+        } catch {
+            recordError("Save failed: \(error.localizedDescription)")
+        }
+    }
+
+    private func updateSavedState(_ persistedDay: PersistedDay) {
+        lastSavedAt = Date()
+        lastSavedMarkdownURL = persistedDay.markdownURL
+        lastSavedWordCount = persistedDay.stats.wordCount
+        lastErrorMessage = nil
+        refreshHealthSummary()
+    }
+
+    private func recordError(_ message: String) {
+        lastErrorMessage = message
+        NSLog("TypeMark: \(message)")
+    }
+}
+
+private enum TypeMarkAppDateFormatting {
+    static let dayFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter
+    }()
+}
+
+struct ExportSummary: Equatable {
+    let format: String
+    let fileCount: Int
+    let firstURL: URL?
+}

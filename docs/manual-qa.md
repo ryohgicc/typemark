@@ -1,0 +1,103 @@
+# TypeMark Manual QA
+
+Use this checklist for local macOS validation that cannot be fully proven by unit tests, especially global keyboard capture and Accessibility permission behavior.
+
+## Preconditions
+- Build the local app bundle:
+
+```bash
+scripts/build_app.sh
+open dist/TypeMark.app
+```
+
+- Or use the one-step local launcher:
+
+```bash
+scripts/run_app.sh
+```
+
+- Confirm the menu bar item appears and no Dock icon is shown.
+- Confirm the active data directory:
+
+```bash
+swift run typemark health
+```
+
+## Accessibility Permission
+- Open TypeMark Settings from the menu bar.
+- Click `Request Permission`.
+- Open macOS Privacy & Security > Accessibility.
+- Enable TypeMark. If TypeMark was already open, quit and reopen the app bundle.
+- Return to TypeMark Settings and click `Refresh`.
+- Expected: Settings shows `Input permission granted`. Returning to the app should refresh this automatically; `Refresh` is the fallback check.
+
+## Diagnostic Write
+- Click `Write Diagnostic Sample`.
+- Expected: today's Markdown log opens.
+- Expected: the log contains `TypeMark diagnostic sample`.
+- Expected: `swift run typemark stats --month YYYY-MM` shows `words` increased and no error.
+
+## Capture Test
+- Keep TypeMark recording.
+- Open TextEdit or Notes and type `typemark qa`.
+- Return to TypeMark Settings and click `Refresh`.
+- Expected: `Capture Test` shows a recent input type such as `character` or `space`.
+- Expected: `Capture Test` shows the app name and window title.
+- Expected: Settings does not display the typed characters.
+- Click `Open Today's Log`.
+- Expected: today's Markdown log opens. If it did not already exist, TypeMark creates it.
+- Expected: the typed words appear in today's Markdown log after autosave or after pausing recording.
+
+## Pause And Resume
+- Click `Pause Recording` from the menu bar.
+- Type `paused words should not appear` in TextEdit or Notes.
+- Click `Resume Recording`.
+- Type `resumed words should appear`.
+- Open today's log after autosave or after pausing again.
+- Expected: paused text is absent.
+- Expected: resumed text is present.
+- Expected: current-month stats include pause duration after a save.
+
+## Privacy Skips
+- Open a known password-manager app if available, or open a browser private/incognito window.
+- Type a short disposable test phrase.
+- Return to TypeMark Settings and refresh.
+- Expected: today's log does not contain the disposable phrase.
+- Expected: current-month `Skipped segments` increases after a save.
+- Expected: `swift run typemark stats --month YYYY-MM` prints `skippedSegments` without storing skipped text.
+
+## Redaction
+- In a normal editor, type a disposable email and fake secret such as `qa@example.com password=not-real-secret`.
+- Save by pausing recording or waiting for autosave.
+- Open today's log.
+- Expected: sensitive values are redacted before disk write.
+- Expected: current-month `Filtered segments` increases after a save.
+
+## Export
+- In Settings, choose `ZIP`, then click `Export Last 7 Days`.
+- Expected: Finder selects a `.zip` export under the exports directory.
+- Expected: `Last Operations` shows `Export: ZIP`.
+- In Settings, choose `Markdown`, then click `Export Last 7 Days`.
+- Expected: Finder selects exported `.md` files.
+- Expected: `Last Operations` shows `Export: Markdown`.
+- Enter a valid `From` and `Through` date in `yyyy-MM-dd` format, then click `Export Range`.
+- Expected: only logs in the selected date range are exported.
+- Enter an invalid date or a `From` date after `Through`, then click `Export Range`.
+- Expected: Settings shows a date range error and does not export.
+- Expected: exported content is redacted.
+
+## Cleanup
+- Click `Clean Up Older Than 90 Days`.
+- Expected: `Last Operations` shows cleanup counts.
+- Expected: `swift run typemark health` still succeeds.
+
+## Quit Save
+- Type a final short phrase while recording.
+- Quit TypeMark from the menu bar.
+- Reopen today's log.
+- Expected: the final phrase was saved.
+
+## Notes
+- Logs default to `~/Documents/TypeMark/`.
+- In this repository checkout, TypeMark may use `~/Documents/TypeMark Logs/` to avoid source-directory collision on case-insensitive filesystems.
+- The local app bundle is ad-hoc signed for development and is not notarized.
