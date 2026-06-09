@@ -16,6 +16,7 @@ public final class TypeMarkRecorder: @unchecked Sendable {
     private var persistedPauseCountsByDay: [String: Int] = [:]
     private var skippedCountsByDay: [String: Int] = [:]
     private var persistedSkippedCountsByDay: [String: Int] = [:]
+    private var currentSkippedContext: SkippedContext?
     private var isPaused = false
 
     public init(rootDirectory: URL) {
@@ -52,10 +53,10 @@ public final class TypeMarkRecorder: @unchecked Sendable {
     public func record(_ input: TextInput, appName: String, windowTitle: String?, at date: Date = Date()) {
         guard !isPaused else { return }
         guard !privacyFilter.shouldSkip(appName: appName, windowTitle: windowTitle) else {
-            let dayKey = TypeMarkDateFormatting.dayFormatter.string(from: date)
-            skippedCountsByDay[dayKey, default: 0] += 1
+            recordSkippedSegmentIfNeeded(appName: appName, windowTitle: windowTitle, at: date)
             return
         }
+        currentSkippedContext = nil
 
         if shouldStartNewSegment(appName: appName, windowTitle: windowTitle, at: date) {
             flush(at: date)
@@ -163,4 +164,18 @@ public final class TypeMarkRecorder: @unchecked Sendable {
         guard let currentSegmentStart else { return false }
         return !isSameDay(currentSegmentStart, as: date)
     }
+
+    private func recordSkippedSegmentIfNeeded(appName: String, windowTitle: String?, at date: Date) {
+        let dayKey = TypeMarkDateFormatting.dayFormatter.string(from: date)
+        let context = SkippedContext(dayKey: dayKey, appName: appName, windowTitle: windowTitle)
+        guard currentSkippedContext != context else { return }
+        currentSkippedContext = context
+        skippedCountsByDay[dayKey, default: 0] += 1
+    }
+}
+
+private struct SkippedContext: Equatable {
+    let dayKey: String
+    let appName: String
+    let windowTitle: String?
 }

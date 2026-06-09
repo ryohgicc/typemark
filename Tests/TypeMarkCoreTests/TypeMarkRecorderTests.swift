@@ -168,6 +168,43 @@ struct TypeMarkRecorderTests {
         #expect(!stats.contains("hunter2"))
     }
 
+    @Test func skippedHighRiskInputCountsSegmentsNotKeypresses() throws {
+        let rootDirectory = temporaryDirectory()
+        let recorder = TypeMarkRecorder(rootDirectory: rootDirectory)
+        let day = Date(timeIntervalSince1970: 1_704_067_200)
+
+        recorder.record(.character("h"), appName: "1Password", windowTitle: "Login", at: day)
+        recorder.record(.character("u"), appName: "1Password", windowTitle: "Login", at: day.addingTimeInterval(1))
+        recorder.record(.character("x"), appName: "Bitwarden", windowTitle: "Vault", at: day.addingTimeInterval(2))
+
+        let result = try recorder.persistDay(containing: day)
+        let markdown = try String(
+            contentsOf: rootDirectory.appendingPathComponent("2024-01-01.md"),
+            encoding: .utf8
+        )
+
+        #expect(result.stats.skippedSegmentCount == 2)
+        #expect(markdown.contains("skippedSegmentCount: 2"))
+        #expect(!markdown.contains("hu"))
+        #expect(!markdown.contains("x"))
+    }
+
+    @Test func skippedHighRiskInputCountsSeparateSegmentsAcrossDays() throws {
+        let rootDirectory = temporaryDirectory()
+        let recorder = TypeMarkRecorder(rootDirectory: rootDirectory)
+        let januaryFirstLate = Date(timeIntervalSince1970: 1_704_153_599)
+        let januarySecondEarly = Date(timeIntervalSince1970: 1_704_153_600)
+
+        recorder.record(.character("a"), appName: "1Password", windowTitle: "Login", at: januaryFirstLate)
+        recorder.record(.character("b"), appName: "1Password", windowTitle: "Login", at: januarySecondEarly)
+
+        let first = try recorder.persistDay(containing: januaryFirstLate)
+        let second = try recorder.persistDay(containing: januarySecondEarly)
+
+        #expect(first.stats.skippedSegmentCount == 1)
+        #expect(second.stats.skippedSegmentCount == 1)
+    }
+
     private func temporaryDirectory() -> URL {
         FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
     }
