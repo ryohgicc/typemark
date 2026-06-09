@@ -20,11 +20,18 @@ public struct MarkdownExporter: Sendable {
     private let logsDirectory: URL
     private let exportDirectory: URL
     private let privacyFilter: PrivacyFilter
+    private let zipExecutableURL: URL
 
-    public init(logsDirectory: URL, exportDirectory: URL, privacyFilter: PrivacyFilter = PrivacyFilter()) {
+    public init(
+        logsDirectory: URL,
+        exportDirectory: URL,
+        privacyFilter: PrivacyFilter = PrivacyFilter(),
+        zipExecutableURL: URL = URL(fileURLWithPath: "/usr/bin/zip")
+    ) {
         self.logsDirectory = logsDirectory
         self.exportDirectory = exportDirectory
         self.privacyFilter = privacyFilter
+        self.zipExecutableURL = zipExecutableURL
     }
 
     public func export(from startDate: Date, through endDate: Date, redaction: ExportRedaction) throws -> [URL] {
@@ -70,15 +77,21 @@ public struct MarkdownExporter: Sendable {
             try FileManager.default.removeItem(at: stagedDirectory)
         }
         try FileManager.default.createDirectory(at: stagedDirectory, withIntermediateDirectories: true)
+        var shouldRemoveStagingDirectory = true
+        defer {
+            if shouldRemoveStagingDirectory, FileManager.default.fileExists(atPath: stagedDirectory.path) {
+                try? FileManager.default.removeItem(at: stagedDirectory)
+            }
+        }
 
         let stagedExporter = MarkdownExporter(
             logsDirectory: logsDirectory,
             exportDirectory: stagedDirectory,
-            privacyFilter: privacyFilter
+            privacyFilter: privacyFilter,
+            zipExecutableURL: zipExecutableURL
         )
         let stagedURLs = try stagedExporter.export(from: startDate, through: endDate, redaction: redaction)
         guard !stagedURLs.isEmpty else {
-            try FileManager.default.removeItem(at: stagedDirectory)
             throw ExportError.noLogsSelected
         }
 
@@ -90,13 +103,18 @@ public struct MarkdownExporter: Sendable {
         }
 
         let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/zip")
+        process.executableURL = zipExecutableURL
         process.currentDirectoryURL = stagedDirectory
         process.arguments = ["-qr", zipURL.path, "."]
-        try process.run()
+        do {
+            try process.run()
+        } catch {
+            throw ExportError.zipLaunchFailed
+        }
         process.waitUntilExit()
 
         try FileManager.default.removeItem(at: stagedDirectory)
+        shouldRemoveStagingDirectory = false
 
         if process.terminationStatus != 0 {
             throw ExportError.zipFailed(status: process.terminationStatus)
@@ -128,5 +146,6 @@ public struct MarkdownExporter: Sendable {
 
 public enum ExportError: Error, Equatable, Sendable {
     case noLogsSelected
+    case zipLaunchFailed
     case zipFailed(status: Int32)
 }

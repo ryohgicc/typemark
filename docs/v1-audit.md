@@ -80,6 +80,7 @@ This audit maps the v1 requirements to current evidence in the repository. Autom
 | Export selected date ranges as ZIP | Verified | `exportsSelectedDateRangeAsZipArchive()`; CLI `--format zip` |
 | Export selected date ranges as Markdown | Verified | `exportsSelectedDateRangeInRequestedMarkdownFormat()`; CLI `--format markdown` |
 | Export supports optional redaction | Verified | `exportsSelectedDateRangeWithRedaction()`; `exportResultPreservesSensitiveContentWhenRedactionIsNone()` |
+| ZIP export cleans temporary staging after launch failures | Verified | `zipExportCleansStagingDirectoryWhenZipToolCannotLaunch()` |
 | Export date ranges reject invalid or reversed dates | Verified | `DateRangeTests`; CLI and Settings use `TypeMarkDateRange` |
 | Local cleanup supports cutoff and dry-run | Verified | `LogRetentionManagerTests`; CLI `cleanup --before ... --dry-run` |
 | Cleanup deletes logs, stats, ZIP exports, Markdown exports | Verified | `cleanupDeletesLogsStatsAndExportsOlderThanCutoff()` |

@@ -140,4 +140,32 @@ struct ExporterTests {
             )
         }
     }
+
+    @Test func zipExportCleansStagingDirectoryWhenZipToolCannotLaunch() throws {
+        let temporaryDirectory = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let logsDirectory = temporaryDirectory.appendingPathComponent("logs", isDirectory: true)
+        let exportDirectory = temporaryDirectory.appendingPathComponent("exports", isDirectory: true)
+        try FileManager.default.createDirectory(at: logsDirectory, withIntermediateDirectories: true)
+        try "first".write(
+            to: logsDirectory.appendingPathComponent("2024-01-01.md"),
+            atomically: true,
+            encoding: .utf8
+        )
+
+        let exporter = MarkdownExporter(
+            logsDirectory: logsDirectory,
+            exportDirectory: exportDirectory,
+            zipExecutableURL: temporaryDirectory.appendingPathComponent("missing-zip")
+        )
+
+        #expect(throws: ExportError.zipLaunchFailed) {
+            try exporter.exportZip(
+                from: Date(timeIntervalSince1970: 1_704_067_200),
+                through: Date(timeIntervalSince1970: 1_704_067_200),
+                redaction: .none
+            )
+        }
+        #expect(!FileManager.default.fileExists(atPath: exportDirectory.appendingPathComponent("typemark-export-staging").path))
+    }
 }
