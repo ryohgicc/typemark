@@ -9,6 +9,7 @@ Use this file to record the local macOS checks from `docs/manual-qa.md`.
 - App path: `/Users/apple/Documents/typemark/dist/TypeMark.app`
 - Data directory: `/Users/apple/Documents/TypeMark Logs`
 - Diagnostic log: `/Users/apple/Documents/TypeMark Logs/2026-06-09.md`
+- Recommended isolated QA directory: `/Users/apple/Documents/TypeMark QA Logs`
 
 ## Results
 

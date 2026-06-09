@@ -25,6 +25,7 @@ done
 commit="$(git rev-parse --short HEAD)"
 date_value="$(date +%Y-%m-%d)"
 macos_version="$(sw_vers -productVersion)"
+qa_root="${TYPEMARK_ROOT:-}"
 
 if [[ "$DRY_RUN" == true ]]; then
   echo "Manual QA preparation dry run"
@@ -32,10 +33,18 @@ if [[ "$DRY_RUN" == true ]]; then
   echo "macOS=$macos_version"
   echo "commit=$commit"
   echo "resultFile=$RESULT_FILE"
+  if [[ -n "$qa_root" ]]; then
+    echo "TYPEMARK_ROOT=$qa_root"
+  fi
   exit 0
 fi
 
 scripts/build_app.sh >/dev/null
+
+if [[ -n "$qa_root" ]]; then
+  launchctl setenv TYPEMARK_ROOT "$qa_root"
+fi
+
 open "$APP_PATH"
 
 TYPEMARK_CLI="$APP_PATH/Contents/Resources/typemark"

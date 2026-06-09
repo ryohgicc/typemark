@@ -35,7 +35,7 @@ Use [docs/v1-audit.md](docs/v1-audit.md) to review v1 requirement coverage and r
 To prepare a local manual QA run, build and launch the app, write a diagnostic sample, and prefill `docs/manual-qa-result.md`:
 
 ```bash
-scripts/prepare_manual_qa.sh
+TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs" scripts/prepare_manual_qa.sh
 ```
 
 ## Logs And Export
@@ -93,7 +93,7 @@ swift run typemark stats --month 2024-01
 ```
 
 Logs default to `~/Documents/TypeMark/`. In this development checkout, TypeMark may use `~/Documents/TypeMark Logs/` to avoid colliding with the source directory on case-insensitive filesystems.
-For isolated development or acceptance checks, set `TYPEMARK_ROOT=/path/to/logs` before running the `typemark` CLI.
+For isolated development, app QA, or acceptance checks, set `TYPEMARK_ROOT=/path/to/logs` before running scripts or the `typemark` CLI.
 
 ## Verify
 

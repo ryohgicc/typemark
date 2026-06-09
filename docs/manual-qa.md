@@ -7,8 +7,10 @@ Record the result in `docs/manual-qa-result.md` after running the checklist.
 - Prepare a local run. This builds and launches the app, writes a diagnostic sample, prints health output, and pre-fills `docs/manual-qa-result.md` with run metadata:
 
 ```bash
-scripts/prepare_manual_qa.sh
+TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs" scripts/prepare_manual_qa.sh
 ```
+
+Using a dedicated `TYPEMARK_ROOT` keeps manual QA away from existing personal logs and avoids any local filesystem issue in the default documents log directory.
 
 - Or build the local app bundle manually:
 
@@ -27,7 +29,7 @@ scripts/run_app.sh
 - Confirm the active data directory:
 
 ```bash
-swift run typemark health
+TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs" dist/TypeMark.app/Contents/Resources/typemark health
 ```
 
 ## Accessibility Permission
@@ -109,4 +111,5 @@ swift run typemark health
 ## Notes
 - Logs default to `~/Documents/TypeMark/`.
 - In this repository checkout, TypeMark may use `~/Documents/TypeMark Logs/` to avoid source-directory collision on case-insensitive filesystems.
+- For manual QA, prefer `TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs"` so the app and CLI use an isolated test log directory.
 - The local app bundle is ad-hoc signed for development and is not notarized.
