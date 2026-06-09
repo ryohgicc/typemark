@@ -32,6 +32,12 @@ Use `Write Diagnostic Sample` before and after granting permission to confirm th
 Use [docs/manual-qa.md](docs/manual-qa.md) for the full local macOS validation checklist.
 Use [docs/v1-audit.md](docs/v1-audit.md) to review v1 requirement coverage and remaining manual verification.
 
+To prepare a local manual QA run, build and launch the app, write a diagnostic sample, and prefill `docs/manual-qa-result.md`:
+
+```bash
+scripts/prepare_manual_qa.sh
+```
+
 ## Logs And Export
 
 Print the active log directory:

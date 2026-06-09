@@ -4,7 +4,13 @@ Use this checklist for local macOS validation that cannot be fully proven by uni
 Record the result in `docs/manual-qa-result.md` after running the checklist.
 
 ## Preconditions
-- Build the local app bundle:
+- Prepare a local run. This builds and launches the app, writes a diagnostic sample, prints health output, and pre-fills `docs/manual-qa-result.md` with run metadata:
+
+```bash
+scripts/prepare_manual_qa.sh
+```
+
+- Or build the local app bundle manually:
 
 ```bash
 scripts/build_app.sh

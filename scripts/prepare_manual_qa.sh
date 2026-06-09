@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+RESULT_FILE="$ROOT_DIR/docs/manual-qa-result.md"
+APP_PATH="$ROOT_DIR/dist/TypeMark.app"
+DRY_RUN=false
+
+if [[ "${1:-}" == "--dry-run" ]]; then
+  DRY_RUN=true
+elif [[ $# -gt 0 ]]; then
+  echo "Usage: scripts/prepare_manual_qa.sh [--dry-run]" >&2
+  exit 2
+fi
+
+cd "$ROOT_DIR"
+
+for command in swift git sw_vers; do
+  if ! command -v "$command" >/dev/null 2>&1; then
+    echo "Missing required command: $command" >&2
+    exit 1
+  fi
+done
+
+commit="$(git rev-parse --short HEAD)"
+date_value="$(date +%Y-%m-%d)"
+macos_version="$(sw_vers -productVersion)"
+
+if [[ "$DRY_RUN" == true ]]; then
+  echo "Manual QA preparation dry run"
+  echo "date=$date_value"
+  echo "macOS=$macos_version"
+  echo "commit=$commit"
+  echo "resultFile=$RESULT_FILE"
+  exit 0
+fi
+
+scripts/build_app.sh >/dev/null
+open "$APP_PATH"
+
+diagnostic_log="$(swift run typemark diagnose)"
+health_output="$(swift run typemark health)"
+data_directory="$(printf '%s\n' "$health_output" | sed -n 's/^root=//p')"
+
+cat >"$RESULT_FILE" <<EOF
+# TypeMark Manual QA Result
+
+Use this file to record the local macOS checks from \`docs/manual-qa.md\`.
+
+## Run Metadata
+- Date: $date_value
+- macOS version: $macos_version
+- TypeMark commit: $commit
+- App path: \`$APP_PATH\`
+- Data directory: \`$data_directory\`
+- Diagnostic log: \`$diagnostic_log\`
+
+## Results
+
+| Area | Result | Notes |
+|---|---:|---|
+| Menu bar item appears and no Dock icon is shown | Not Run | |
+| Accessibility permission flow | Not Run | |
+| Diagnostic write | Not Run | Diagnostic sample written before manual checks. |
+| Global capture test | Not Run | |
+| Pause and resume | Not Run | |
+| Privacy skips | Not Run | |
+| Redaction before disk write | Not Run | |
+| ZIP export | Not Run | |
+| Markdown export | Not Run | |
+| Selected date range export | Not Run | |
+| Cleanup | Not Run | |
+| Quit save | Not Run | |
+
+## Sign-Off
+- Overall result: Not Run
+- Follow-up issues:
+EOF
+
+echo "Prepared manual QA result: $RESULT_FILE"
+echo "Launched TypeMark from: $APP_PATH"
+echo "Diagnostic log: $diagnostic_log"
+echo
+echo "$health_output"
