@@ -42,8 +42,8 @@ This audit maps the v1 requirements to current evidence in the repository. Autom
 
 | Requirement | Status | Evidence |
 |---|---:|---|
-| Filters sensitive content before disk write | Verified | `PrivacyFilter`; `sensitiveContentIsRedactedBeforePersistence()` |
-| Skips password-manager apps by default | Verified | `PrivacyFilter.shouldSkip`; `highRiskApplicationsAreSkipped()` |
+| Filters sensitive content before disk write | Verified | `PrivacyFilter`; `sensitiveContentIsRedactedBeforePersistence()`; `secretAssignmentsKeepTheFieldNameWhenRedacted()`; `commonCloudAndGitProviderTokensAreRedacted()` |
+| Skips password-manager apps by default | Verified | `PrivacyFilter.shouldSkip`; `highRiskApplicationsAreSkipped()` covers 1Password, KeePassXC, Strongbox |
 | Skips detectable private/incognito windows | Verified + Manual QA Required | `PrivacyFilter.shouldSkip`; `highRiskApplicationsAreSkipped()`; browser-window detection needs manual QA |
 | Records skipped/filtered counts, not skipped raw content | Verified | `skippedHighRiskInputCountsWithoutPersistingContent()`; `StatsAggregatorTests`; Markdown front matter includes counts |
 | AI integration is export-only | Verified | No AI/API integration code; export commands and UI only write local files |

@@ -22,8 +22,10 @@ public struct PrivacyFilter: Sendable {
             "bitwarden",
             "dashlane",
             "keeper",
+            "keepass",
             "lastpass",
-            "keychain access"
+            "keychain access",
+            "strongbox"
         ]
 
         if blockedApps.contains(where: { app.contains($0) }) {
@@ -48,8 +50,9 @@ public struct PrivacyFilter: Sendable {
 
         let replacements: [(String, String)] = [
             (#"(?i)\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b"#, "[REDACTED:email]"),
-            (#"(?i)\b(?:sk|pk|rk|xox[baprs])-?[A-Za-z0-9_\-]{16,}\b"#, "[REDACTED:token]"),
-            (#"(?i)\b(?:api[_-]?key|access[_-]?token|secret|token)\s*[:=]\s*['"]?[A-Za-z0-9_\-./+=]{8,}['"]?"#, "$1=[REDACTED:secret]"),
+            (#"(?i)\b(?:sk|pk|rk|gh[pousr]|github_pat|xox[baprs])-?[A-Za-z0-9_\-]{16,}\b"#, "[REDACTED:token]"),
+            (#"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b"#, "[REDACTED:token]"),
+            (#"(?i)\b(api[_-]?key|access[_-]?token|secret|token)\s*[:=]\s*['"]?[A-Za-z0-9_\-./+=]{8,}['"]?"#, "$1=[REDACTED:secret]"),
             (#"(?i)\b(password|passwd|pwd)\s*[:=]\s*['"]?[^ \n\t'"]{4,}['"]?"#, "$1=[REDACTED:secret]"),
             (#"\b(?:\d[ -]*?){13,19}\b"#, "[REDACTED:card]"),
             (#"(?i)([?&](?:token|key|secret|password|api_key)=)[^&\s]+"#, "$1[REDACTED:secret]"),

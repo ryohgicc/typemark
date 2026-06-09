@@ -21,8 +21,36 @@ struct PrivacyFilterTests {
         let filter = PrivacyFilter()
 
         #expect(filter.shouldSkip(appName: "1Password", windowTitle: "Login"))
+        #expect(filter.shouldSkip(appName: "KeePassXC", windowTitle: "Database"))
+        #expect(filter.shouldSkip(appName: "Strongbox", windowTitle: "Passwords"))
         #expect(filter.shouldSkip(appName: "Safari", windowTitle: "Private Browsing"))
+        #expect(filter.shouldSkip(appName: "Arc", windowTitle: "Incognito"))
         #expect(filter.shouldSkip(appName: "Terminal", windowTitle: "export OPENAI_API_KEY"))
         #expect(!filter.shouldSkip(appName: "Notes", windowTitle: "Daily plan"))
+    }
+
+    @Test func secretAssignmentsKeepTheFieldNameWhenRedacted() {
+        let filter = PrivacyFilter()
+        let text = "api_key=abcdefghi access-token: zyxwvuts secret='supersecret'"
+
+        let result = filter.filter(text)
+
+        #expect(result.text.contains("api_key=[REDACTED:secret]"))
+        #expect(result.text.contains("access-token=[REDACTED:secret]"))
+        #expect(result.text.contains("secret=[REDACTED:secret]"))
+        #expect(!result.text.contains("abcdefghi"))
+        #expect(!result.text.contains("zyxwvuts"))
+        #expect(!result.text.contains("supersecret"))
+    }
+
+    @Test func commonCloudAndGitProviderTokensAreRedacted() {
+        let filter = PrivacyFilter()
+        let text = "github ghp_1234567890abcdef1234567890abcdef1234 aws AKIA1234567890ABCDEF"
+
+        let result = filter.filter(text)
+
+        #expect(!result.text.contains("ghp_1234567890abcdef1234567890abcdef1234"))
+        #expect(!result.text.contains("AKIA1234567890ABCDEF"))
+        #expect(result.text.contains("[REDACTED:token]"))
     }
 }

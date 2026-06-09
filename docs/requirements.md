@@ -12,7 +12,7 @@ TypeMark v1 is a macOS-native menu bar app for local typing journals and product
 - Settings must show recent export and cleanup results so local file operations are auditable.
 - Reconstructed text, not raw key events, is the durable data model.
 - Text segments must split when the active app/window changes or when input crosses a day boundary.
-- Sensitive content must be filtered before disk writes, and skipped sensitive contexts must be counted without storing skipped content.
+- Sensitive content must be filtered before disk writes, including email addresses, token-like strings, common GitHub/AWS key prefixes, password/secret assignments, card-like numbers, phone numbers, and secret-bearing URLs. Skipped sensitive contexts must be counted without storing skipped content.
 - Daily logs must be Markdown files named `YYYY-MM-DD.md`.
 - Monthly productivity stats must be JSON files under `stats/YYYY-MM.json`.
 - CLI must expose monthly productivity summaries from saved stats.
