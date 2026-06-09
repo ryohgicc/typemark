@@ -5,11 +5,10 @@ Use this file to record the local macOS checks from `docs/manual-qa.md`.
 ## Run Metadata
 - Date: 2026-06-09
 - macOS version: 15.5
-- TypeMark commit: 3bf5f81
+- TypeMark commit: 7f21820
 - App path: `/Users/apple/Documents/typemark/dist/TypeMark.app`
-- Data directory: `/Users/apple/Documents/TypeMark Logs`
-- Diagnostic log: `/Users/apple/Documents/TypeMark Logs/2026-06-09.md`
-- Recommended isolated QA directory: `/Users/apple/Documents/TypeMark QA Logs`
+- Data directory: `/Users/apple/Documents/TypeMark QA Logs`
+- Diagnostic log: `/Users/apple/Documents/TypeMark QA Logs/2026-06-09.md`
 
 ## Results
 
@@ -17,7 +16,7 @@ Use this file to record the local macOS checks from `docs/manual-qa.md`.
 |---|---:|---|
 | Menu bar item appears and no Dock icon is shown | Not Run | |
 | Accessibility permission flow | Not Run | |
-| Diagnostic write | Pass | Diagnostic sample written to `2026-06-09.md`; stats show `TypeMark Diagnostics:2`. |
+| Diagnostic write | Pass | Diagnostic sample written before manual checks: `2026-06-09.md`. |
 | Global capture test | Not Run | |
 | Pause and resume | Not Run | |
 | Privacy skips | Not Run | |
