@@ -5,7 +5,7 @@ Use this file to record the local macOS checks from `docs/manual-qa.md`.
 ## Run Metadata
 - Local run date: 2026-06-10
 - macOS version: 15.5
-- Prepared from commit: 2d99df3
+- Prepared from commit: 1e0d431
 - App path: `/Users/apple/Documents/typemark/dist/TypeMark.app`
 - Data directory: `/Users/apple/Documents/TypeMark QA Logs`
 - Diagnostic log: `/Users/apple/Documents/TypeMark QA Logs/2026-06-09.md`
@@ -19,7 +19,7 @@ Use this file to record the local macOS checks from `docs/manual-qa.md`.
 | Diagnostic write | Pass | Diagnostic sample written before manual checks: `2026-06-09.md`. |
 | Global capture test | Not Run | |
 | Pause and resume | Not Run | |
-| Privacy skips | Not Run | |
+| Privacy skips | Automated Pass | Core skip rules cover password managers, private browsing, incognito, InPrivate, and secret-like terminal titles; use manual QA only for OS/browser UI smoke. |
 | Redaction before disk write | Automated Pass | Covered by `scripts/acceptance_cli.sh` and unit tests; use manual QA only for UI smoke. |
 | ZIP export | Automated Pass | Covered by `scripts/acceptance_cli.sh`; use manual QA only for UI smoke. |
 | Markdown export | Automated Pass | Covered by `scripts/acceptance_cli.sh`; use manual QA only for UI smoke. |
@@ -29,4 +29,4 @@ Use this file to record the local macOS checks from `docs/manual-qa.md`.
 
 ## Sign-Off
 - Overall result: In Progress
-- Follow-up issues: Accessibility permission, global capture, menu bar behavior, privacy skips, pause/resume, export UI smoke, cleanup UI smoke, and quit-save still need local manual confirmation.
+- Follow-up issues: Accessibility permission, global capture, menu bar visual smoke, privacy-skip UI smoke, pause/resume, export UI smoke, cleanup UI smoke, and quit-save still need local manual confirmation.

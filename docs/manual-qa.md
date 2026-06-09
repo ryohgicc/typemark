@@ -69,6 +69,8 @@ TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs" dist/TypeMark.app/Contents/Reso
 - Expected: current-month stats include pause duration after a save.
 
 ## Privacy Skips
+Core skip rules are covered by `PrivacyFilterTests` and recorder tests. Use this manual section as an OS/browser UI smoke test for the actual frontmost app/window title that macOS reports.
+
 - Open a known password-manager app if available, or open a browser private/incognito window.
 - Type a short disposable test phrase.
 - Return to TypeMark Settings and refresh.

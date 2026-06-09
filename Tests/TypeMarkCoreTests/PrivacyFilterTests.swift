@@ -25,6 +25,7 @@ struct PrivacyFilterTests {
         #expect(filter.shouldSkip(appName: "Strongbox", windowTitle: "Passwords"))
         #expect(filter.shouldSkip(appName: "Safari", windowTitle: "Private Browsing"))
         #expect(filter.shouldSkip(appName: "Arc", windowTitle: "Incognito"))
+        #expect(filter.shouldSkip(appName: "Microsoft Edge", windowTitle: "InPrivate"))
         #expect(filter.shouldSkip(appName: "Terminal", windowTitle: "export OPENAI_API_KEY"))
         #expect(!filter.shouldSkip(appName: "Notes", windowTitle: "Daily plan"))
     }

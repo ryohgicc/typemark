@@ -32,7 +32,7 @@ public struct PrivacyFilter: Sendable {
             return true
         }
 
-        if title.contains("private browsing") || title.contains("incognito") {
+        if title.contains("private browsing") || title.contains("incognito") || title.contains("inprivate") {
             return true
         }
 

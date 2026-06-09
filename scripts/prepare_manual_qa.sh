@@ -74,7 +74,7 @@ Use this file to record the local macOS checks from \`docs/manual-qa.md\`.
 | Diagnostic write | Pass | Diagnostic sample written before manual checks: \`$(basename "$diagnostic_log")\`. |
 | Global capture test | Not Run | |
 | Pause and resume | Not Run | |
-| Privacy skips | Not Run | |
+| Privacy skips | Automated Pass | Core skip rules cover password managers, private browsing, incognito, InPrivate, and secret-like terminal titles; use manual QA only for OS/browser UI smoke. |
 | Redaction before disk write | Automated Pass | Covered by \`scripts/acceptance_cli.sh\` and unit tests; use manual QA only for UI smoke. |
 | ZIP export | Automated Pass | Covered by \`scripts/acceptance_cli.sh\`; use manual QA only for UI smoke. |
 | Markdown export | Automated Pass | Covered by \`scripts/acceptance_cli.sh\`; use manual QA only for UI smoke. |
@@ -84,7 +84,7 @@ Use this file to record the local macOS checks from \`docs/manual-qa.md\`.
 
 ## Sign-Off
 - Overall result: In Progress
-- Follow-up issues: Accessibility permission, global capture, menu bar behavior, privacy skips, pause/resume, export UI smoke, cleanup UI smoke, and quit-save still need local manual confirmation.
+- Follow-up issues: Accessibility permission, global capture, menu bar visual smoke, privacy-skip UI smoke, pause/resume, export UI smoke, cleanup UI smoke, and quit-save still need local manual confirmation.
 EOF
 
 echo "Prepared manual QA result: $RESULT_FILE"
