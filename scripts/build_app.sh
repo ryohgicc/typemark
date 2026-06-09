@@ -12,6 +12,16 @@ INFO_PLIST="$ROOT_DIR/Resources/TypeMarkApp/Info.plist"
 
 cd "$ROOT_DIR"
 
+if pgrep -f "$APP_DIR/Contents/MacOS/TypeMarkApp" >/dev/null; then
+  pkill -f "$APP_DIR/Contents/MacOS/TypeMarkApp" || true
+  for _ in {1..20}; do
+    if ! pgrep -f "$APP_DIR/Contents/MacOS/TypeMarkApp" >/dev/null; then
+      break
+    fi
+    sleep 0.25
+  done
+fi
+
 swift build -c "$CONFIGURATION" -Xswiftc -gnone --product TypeMarkApp
 swift build -c "$CONFIGURATION" -Xswiftc -gnone --product typemark
 

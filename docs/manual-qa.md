@@ -33,6 +33,12 @@ scripts/run_app.sh
 TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs" dist/TypeMark.app/Contents/Resources/typemark health
 ```
 
+- Confirm the app's privacy-safe runtime status:
+
+```bash
+TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs" dist/TypeMark.app/Contents/Resources/typemark runtime-status
+```
+
 ## Accessibility Permission
 - Open TypeMark Settings from the menu bar.
 - Click `Request Permission`.
@@ -57,6 +63,14 @@ TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs" dist/TypeMark.app/Contents/Reso
 - Click `Open Today's Log`.
 - Expected: today's Markdown log opens. If it did not already exist, TypeMark creates it.
 - Expected: the typed words appear in today's Markdown log after autosave or after pausing recording.
+
+After granting Accessibility permission, you can run the repeatable smoke test instead of typing manually:
+
+```bash
+TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs" scripts/capture_smoke.sh
+```
+
+Expected: the script prints `Capture smoke passed`, including the test phrase and log path. If TypeMark lacks Accessibility permission, it prints `hasInputPermission=false` and exits without waiting.
 
 ## Pause And Resume
 - Click `Pause Recording` from the menu bar.
@@ -116,6 +130,7 @@ Core cleanup behavior is covered by `scripts/acceptance_cli.sh` and `LogRetentio
 - Quit TypeMark from the menu bar.
 - Reopen today's log.
 - Expected: the final phrase was saved.
+- `scripts/capture_smoke.sh` also covers quit-save after Accessibility permission is granted.
 
 ## Notes
 - Logs default to `~/Documents/TypeMark/`.

@@ -22,6 +22,8 @@ enum TypeMarkCLI {
             try stats(arguments)
         case "health":
             try health()
+        case "runtime-status":
+            try runtimeStatus()
         case "logs":
             print(defaultRootDirectory().path)
         default:
@@ -140,6 +142,26 @@ enum TypeMarkCLI {
         """)
     }
 
+    private static func runtimeStatus() throws {
+        guard let status = try RuntimeStatusStore(rootDirectory: defaultRootDirectory()).read() else {
+            print("runtimeStatus=missing")
+            return
+        }
+
+        print("""
+        runtimeStatus=present
+        updatedAt=\(format(status.updatedAt))
+        isRecording=\(status.isRecording)
+        hasInputPermission=\(status.hasInputPermission)
+        lastInputAt=\(formatOptional(status.lastInputAt))
+        lastSavedAt=\(formatOptional(status.lastSavedAt))
+        lastCapturedInputKind=\(status.lastCapturedInputKind ?? "none")
+        lastCapturedAppName=\(status.lastCapturedAppName ?? "none")
+        lastCapturedWindowTitle=\(status.lastCapturedWindowTitle ?? "none")
+        lastErrorMessage=\(status.lastErrorMessage ?? "none")
+        """)
+    }
+
     private static func parse(_ arguments: [String]) -> [String: String] {
         var values: [String: String] = [:]
         var index = 0
@@ -191,6 +213,15 @@ enum TypeMarkCLI {
             .joined(separator: ",")
     }
 
+    private static func format(_ date: Date) -> String {
+        ISO8601DateFormatter().string(from: date)
+    }
+
+    private static func formatOptional(_ date: Date?) -> String {
+        guard let date else { return "none" }
+        return format(date)
+    }
+
     private static func printUsage() {
         print("""
         TypeMark CLI
@@ -198,6 +229,7 @@ enum TypeMarkCLI {
         Commands:
           typemark logs
           typemark health
+          typemark runtime-status
           typemark diagnose
           typemark export --from yyyy-MM-dd --through yyyy-MM-dd [--format zip|markdown] [--redaction basic|none]
           typemark cleanup --before yyyy-MM-dd

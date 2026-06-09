@@ -86,6 +86,12 @@ Show local data health:
 swift run typemark health
 ```
 
+Show the app's privacy-safe runtime status:
+
+```bash
+swift run typemark runtime-status
+```
+
 Show monthly productivity stats:
 
 ```bash
@@ -100,6 +106,12 @@ For isolated development, app QA, or acceptance checks, set `TYPEMARK_ROOT=/path
 ```bash
 scripts/verify.sh
 scripts/verify.sh --launch-smoke
+```
+
+After granting Accessibility permission to TypeMark, run the local capture smoke test:
+
+```bash
+TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs" scripts/capture_smoke.sh
 ```
 
 For global keyboard capture and Accessibility permission validation, follow [docs/manual-qa.md](docs/manual-qa.md).

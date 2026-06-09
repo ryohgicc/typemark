@@ -23,6 +23,7 @@ scripts/build_app.sh
 codesign --verify --deep --strict dist/TypeMark.app
 TYPEMARK_ROOT="$VERIFY_ROOT/logs" dist/TypeMark.app/Contents/Resources/typemark diagnose >/dev/null
 TYPEMARK_ROOT="$VERIFY_ROOT/logs" dist/TypeMark.app/Contents/Resources/typemark health
+TYPEMARK_ROOT="$VERIFY_ROOT/logs" dist/TypeMark.app/Contents/Resources/typemark runtime-status
 TYPEMARK_ROOT="$VERIFY_ROOT/logs" dist/TypeMark.app/Contents/Resources/typemark stats --month "$(date +%Y-%m)"
 TYPEMARK_ROOT="$VERIFY_ROOT/logs" dist/TypeMark.app/Contents/Resources/typemark cleanup --keep-days 90 --dry-run
 

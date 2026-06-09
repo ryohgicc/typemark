@@ -24,6 +24,7 @@ final class MenuBarController: ObservableObject {
     let rootDirectory: URL
     private let recorder: TypeMarkRecorder
     private let inputMonitor: InputMonitor
+    private let runtimeStatusStore: RuntimeStatusStore
     private var autosaveTimer: Timer?
     private var healthRefreshTask: Task<Void, Never>?
     private var settingsWindowController: NSWindowController?
@@ -32,6 +33,7 @@ final class MenuBarController: ObservableObject {
         self.rootDirectory = TypeMarkPaths.defaultRootDirectory()
         self.recorder = TypeMarkRecorder(rootDirectory: rootDirectory)
         self.inputMonitor = InputMonitor()
+        self.runtimeStatusStore = RuntimeStatusStore(rootDirectory: rootDirectory)
 
         inputMonitor.onInput = { [weak self] input in
             Task { @MainActor in
@@ -43,6 +45,7 @@ final class MenuBarController: ObservableObject {
             inputMonitor.start()
         }
         startAutosaveTimer()
+        updateRuntimeStatus()
     }
 
     var statusTitle: String {
@@ -71,6 +74,7 @@ final class MenuBarController: ObservableObject {
             stopAutosaveTimer()
             persistCurrentDay()
         }
+        updateRuntimeStatus()
     }
 
     func openTodayLog() {
@@ -146,6 +150,7 @@ final class MenuBarController: ObservableObject {
         if hasInputPermission && isRecording {
             inputMonitor.start()
         }
+        updateRuntimeStatus()
     }
 
     func exportLastSevenDays(format: ExportFormat = .zip, redaction: ExportRedaction = .basic) {
@@ -255,6 +260,7 @@ final class MenuBarController: ObservableObject {
         lastCapturedInputKind = capturedInput.input.diagnosticKind
         lastCapturedAppName = capturedInput.appName
         lastCapturedWindowTitle = capturedInput.windowTitle
+        updateRuntimeStatus()
         recorder.record(
             capturedInput.input,
             appName: capturedInput.appName,
@@ -291,12 +297,34 @@ final class MenuBarController: ObservableObject {
         lastSavedMarkdownURL = persistedDay.markdownURL
         lastSavedWordCount = persistedDay.stats.wordCount
         lastErrorMessage = nil
+        updateRuntimeStatus()
         refreshHealthSummary()
     }
 
     private func recordError(_ message: String) {
         lastErrorMessage = message
+        updateRuntimeStatus()
         NSLog("TypeMark: \(message)")
+    }
+
+    private func updateRuntimeStatus() {
+        let status = RuntimeStatus(
+            updatedAt: Date(),
+            isRecording: isRecording,
+            hasInputPermission: hasInputPermission,
+            lastInputAt: lastInputAt,
+            lastSavedAt: lastSavedAt,
+            lastCapturedInputKind: lastCapturedInputKind,
+            lastCapturedAppName: lastCapturedAppName,
+            lastCapturedWindowTitle: lastCapturedWindowTitle,
+            lastErrorMessage: lastErrorMessage
+        )
+
+        do {
+            try runtimeStatusStore.write(status)
+        } catch {
+            NSLog("TypeMark: Runtime status write failed: \(error.localizedDescription)")
+        }
     }
 }
 

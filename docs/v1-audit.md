@@ -22,10 +22,10 @@ This audit maps the v1 requirements to current evidence in the repository. Autom
 | Requirement | Status | Evidence |
 |---|---:|---|
 | Explicit Accessibility permission flow | Manual QA Required | `InputMonitor.hasPermission`, `InputMonitor.requestPermission`; `docs/manual-qa.md` |
-| Global keyboard listening | Manual QA Required | `NSEvent.addGlobalMonitorForEvents(matching: .keyDown)` in `Sources/TypeMarkApp/InputMonitor.swift`; `docs/manual-qa.md` Capture Test |
+| Global keyboard listening | Manual QA Required | `NSEvent.addGlobalMonitorForEvents(matching: .keyDown)` in `Sources/TypeMarkApp/InputMonitor.swift`; `scripts/capture_smoke.sh`; `docs/manual-qa.md` Capture Test |
 | Recording can pause/resume from menu bar | Verified + Manual QA Required | `toggleRecording()` in `MenuBarController`; `pausingPreventsNewTextFromBeingRecorded()` test; manual pause/resume checklist |
 | Does not persist raw key events | Verified | Recorder accepts `TextInput` and only writes reconstructed `TextSegment.text`; no raw event persistence APIs |
-| Privacy-safe capture diagnostics | Verified + Manual QA Required | `TextInput.diagnosticKind`; `TextInputTests`; Settings Capture Test |
+| Privacy-safe capture diagnostics | Verified + Manual QA Required | `TextInput.diagnosticKind`; `TextInputTests`; `RuntimeStatusStore`; Settings Capture Test |
 
 ## Text Reconstruction And Segmentation
 
@@ -71,7 +71,7 @@ This audit maps the v1 requirements to current evidence in the repository. Autom
 | Settings show recent export/cleanup results | Verified | `lastExportSummary`, `lastCleanupSummary`; `SettingsView` Last Operations |
 | Settings choose ZIP or Markdown export for last seven days and selected ranges | Verified | `ExportFormatSelection`; `SettingsView`; `MenuBarController.export(from:through:format:redaction:)` |
 | Settings choose redacted or original export content | Verified | `ExportRedactionSelection`; `MenuBarController.export(from:through:format:redaction:)`; `exportResultPreservesSensitiveContentWhenRedactionIsNone()` |
-| CLI exposes health, stats, cleanup, export, diagnose, logs | Verified | `Sources/TypeMarkCLI/main.swift`; runbook in `README.md` |
+| CLI exposes health, stats, cleanup, export, diagnose, logs, runtime status | Verified | `Sources/TypeMarkCLI/main.swift`; runbook in `README.md` |
 
 ## Export And Cleanup
 
@@ -97,7 +97,13 @@ scripts/verify.sh
 scripts/verify.sh --launch-smoke
 ```
 
-Then complete `docs/manual-qa.md` on the target Mac.
+Then grant Accessibility permission and run:
+
+```bash
+TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs" scripts/capture_smoke.sh
+```
+
+Finish any remaining visual UI checks in `docs/manual-qa.md` on the target Mac.
 
 ## Repository Hygiene
 
@@ -129,5 +135,6 @@ Runtime logs are stored outside this repository under the TypeMark documents dir
 ## Remaining Before Calling V1 Complete
 
 - Run `docs/manual-qa.md` on a real local macOS session with Accessibility permission granted.
+- Rerun `scripts/capture_smoke.sh` after granting TypeMark Accessibility permission.
 - Record the manual QA result in `docs/manual-qa-result.md`.
 - Optional distribution work remains out of v1: Developer ID signing, notarization, installer packaging, and App Store review.

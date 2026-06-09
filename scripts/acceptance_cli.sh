@@ -73,6 +73,13 @@ if ! printf '%s\n' "$health_output" | rg -q "root=$TYPEMARK_ROOT"; then
   exit 1
 fi
 
+runtime_output="$("$TYPEMARK_CLI" runtime-status)"
+if ! printf '%s\n' "$runtime_output" | rg -q "runtimeStatus=missing"; then
+  echo "Runtime status should be missing before the app writes it." >&2
+  echo "$runtime_output" >&2
+  exit 1
+fi
+
 stats_output="$("$TYPEMARK_CLI" stats --month "$month")"
 if ! printf '%s\n' "$stats_output" | rg -q "apps=TypeMark Diagnostics"; then
   echo "Stats output did not include diagnostic app distribution." >&2

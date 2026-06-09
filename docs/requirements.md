@@ -102,6 +102,12 @@ Show local data health:
 swift run typemark health
 ```
 
+Show the app's privacy-safe runtime status:
+
+```bash
+swift run typemark runtime-status
+```
+
 Show a monthly productivity summary:
 
 ```bash
@@ -112,5 +118,6 @@ Runtime logs are written under `~/Documents/TypeMark/`. During local development
 
 When launching the app bundle for the first time, open Settings from the menu bar item and grant Accessibility permission in macOS Privacy & Security. The app runs as a menu bar utility and does not show a Dock icon.
 Use `Write Diagnostic Sample` to verify the local log pipeline without relying on global keyboard permission.
+After granting Accessibility permission, use `scripts/capture_smoke.sh` for a repeatable global capture and quit-save smoke test.
 Use `docs/manual-qa.md` for the full manual validation checklist covering Accessibility permission, capture, pause/resume, privacy skips, redaction, export, cleanup, and quit-save behavior.
 Use `docs/v1-audit.md` to review current requirement coverage and remaining manual verification.
