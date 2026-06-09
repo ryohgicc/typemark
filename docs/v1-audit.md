@@ -69,7 +69,8 @@ This audit maps the v1 requirements to current evidence in the repository. Autom
 | Settings show local data health | Verified | `TypeMarkHealthStore`; `HealthStoreTests`; `SettingsView` Local Data |
 | Settings show current-month stats, filtered/skipped counts | Verified | `MenuBarController.currentMonthSummary`; `SettingsView` Current Month |
 | Settings show recent export/cleanup results | Verified | `lastExportSummary`, `lastCleanupSummary`; `SettingsView` Last Operations |
-| Settings choose ZIP or Markdown export for last seven days and selected ranges | Verified | `ExportFormatSelection`; `SettingsView`; `MenuBarController.export(from:through:format:)` |
+| Settings choose ZIP or Markdown export for last seven days and selected ranges | Verified | `ExportFormatSelection`; `SettingsView`; `MenuBarController.export(from:through:format:redaction:)` |
+| Settings choose redacted or original export content | Verified | `ExportRedactionSelection`; `MenuBarController.export(from:through:format:redaction:)`; `exportResultPreservesSensitiveContentWhenRedactionIsNone()` |
 | CLI exposes health, stats, cleanup, export, diagnose, logs | Verified | `Sources/TypeMarkCLI/main.swift`; runbook in `README.md` |
 
 ## Export And Cleanup
@@ -78,7 +79,7 @@ This audit maps the v1 requirements to current evidence in the repository. Autom
 |---|---:|---|
 | Export selected date ranges as ZIP | Verified | `exportsSelectedDateRangeAsZipArchive()`; CLI `--format zip` |
 | Export selected date ranges as Markdown | Verified | `exportsSelectedDateRangeInRequestedMarkdownFormat()`; CLI `--format markdown` |
-| Export supports optional redaction | Verified | `exportsSelectedDateRangeWithRedaction()` |
+| Export supports optional redaction | Verified | `exportsSelectedDateRangeWithRedaction()`; `exportResultPreservesSensitiveContentWhenRedactionIsNone()` |
 | Export date ranges reject invalid or reversed dates | Verified | `DateRangeTests`; CLI and Settings use `TypeMarkDateRange` |
 | Local cleanup supports cutoff and dry-run | Verified | `LogRetentionManagerTests`; CLI `cleanup --before ... --dry-run` |
 | Cleanup deletes logs, stats, ZIP exports, Markdown exports | Verified | `cleanupDeletesLogsStatsAndExportsOlderThanCutoff()` |

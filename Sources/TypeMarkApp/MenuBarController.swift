@@ -146,25 +146,40 @@ final class MenuBarController: ObservableObject {
         }
     }
 
-    func exportLastSevenDays(format: ExportFormat = .zip) {
+    func exportLastSevenDays(format: ExportFormat = .zip, redaction: ExportRedaction = .basic) {
         let end = Date()
         let start = Calendar.current.date(byAdding: .day, value: -6, to: end) ?? end
-        export(from: start, through: end, format: format)
+        export(from: start, through: end, format: format, redaction: redaction)
     }
 
-    func export(from startDate: Date, through endDate: Date, format: ExportFormat = .zip) {
+    func export(
+        from startDate: Date,
+        through endDate: Date,
+        format: ExportFormat = .zip,
+        redaction: ExportRedaction = .basic
+    ) {
         do {
             persistCurrentDay()
             let exportsDirectory = rootDirectory.appendingPathComponent("exports", isDirectory: true)
             let exporter = MarkdownExporter(logsDirectory: rootDirectory, exportDirectory: exportsDirectory)
-            let result = try exporter.export(from: startDate, through: endDate, format: format, redaction: .basic)
+            let result = try exporter.export(from: startDate, through: endDate, format: format, redaction: redaction)
             switch result {
             case let .markdown(urls):
                 NSWorkspace.shared.activateFileViewerSelecting(urls)
-                lastExportSummary = ExportSummary(format: "Markdown", fileCount: urls.count, firstURL: urls.first)
+                lastExportSummary = ExportSummary(
+                    format: "Markdown",
+                    redaction: redaction.summaryLabel,
+                    fileCount: urls.count,
+                    firstURL: urls.first
+                )
             case let .zip(url):
                 NSWorkspace.shared.activateFileViewerSelecting([url])
-                lastExportSummary = ExportSummary(format: "ZIP", fileCount: 1, firstURL: url)
+                lastExportSummary = ExportSummary(
+                    format: "ZIP",
+                    redaction: redaction.summaryLabel,
+                    fileCount: 1,
+                    firstURL: url
+                )
             }
             lastErrorMessage = nil
             refreshHealthSummary()
@@ -272,6 +287,20 @@ private enum TypeMarkAppDateFormatting {
 
 struct ExportSummary: Equatable {
     let format: String
+    let redaction: String
     let fileCount: Int
     let firstURL: URL?
+}
+
+private extension ExportRedaction {
+    var summaryLabel: String {
+        switch self {
+        case .none:
+            return "Original"
+        case .basic:
+            return "Redacted"
+        case .strong:
+            return "Strong Redaction"
+        }
+    }
 }

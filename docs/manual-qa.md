@@ -74,12 +74,14 @@ swift run typemark health
 - Expected: current-month `Filtered segments` increases after a save.
 
 ## Export
-- In Settings, choose `ZIP`, then click `Export Last 7 Days`.
+- In Settings, choose `ZIP` and `Redacted`, then click `Export Last 7 Days`.
 - Expected: Finder selects a `.zip` export under the exports directory.
-- Expected: `Last Operations` shows `Export: ZIP`.
-- In Settings, choose `Markdown`, then click `Export Last 7 Days`.
+- Expected: `Last Operations` shows `Export: ZIP, Redacted`.
+- In Settings, choose `Markdown` and `Redacted`, then click `Export Last 7 Days`.
 - Expected: Finder selects exported `.md` files.
-- Expected: `Last Operations` shows `Export: Markdown`.
+- Expected: `Last Operations` shows `Export: Markdown, Redacted`.
+- In Settings, choose `Original`, then export a disposable test range.
+- Expected: `Last Operations` shows `Original`.
 - Enter a valid `From` and `Through` date in `yyyy-MM-dd` format, then click `Export Range`.
 - Expected: only logs in the selected date range are exported.
 - Enter an invalid date or a `From` date after `Through`, then click `Export Range`.

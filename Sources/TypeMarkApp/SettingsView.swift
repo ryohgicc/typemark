@@ -4,6 +4,7 @@ import TypeMarkCore
 struct SettingsView: View {
     @ObservedObject var controller: MenuBarController
     @AppStorage("exportFormat") private var exportFormat = ExportFormatSelection.zip.rawValue
+    @AppStorage("exportRedaction") private var exportRedaction = ExportRedactionSelection.basic.rawValue
     @State private var exportStartDate = Self.defaultExportStartDate
     @State private var exportEndDate = Self.defaultExportEndDate
     @State private var exportRangeError: String?
@@ -101,7 +102,7 @@ struct SettingsView: View {
                 Text("Last Operations")
                     .font(.headline)
                 if let export = controller.lastExportSummary {
-                    Text("Export: \(export.format), \(export.fileCount) file\(export.fileCount == 1 ? "" : "s")")
+                    Text("Export: \(export.format), \(export.redaction), \(export.fileCount) file\(export.fileCount == 1 ? "" : "s")")
                     if let url = export.firstURL {
                         Text(url.path)
                             .font(.system(.caption, design: .monospaced))
@@ -146,8 +147,19 @@ struct SettingsView: View {
                 .pickerStyle(.segmented)
                 .frame(width: 210)
 
+                Picker("Redaction", selection: $exportRedaction) {
+                    ForEach(ExportRedactionSelection.allCases) { redaction in
+                        Text(redaction.label).tag(redaction.rawValue)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .frame(width: 210)
+
                 Button("Export Last 7 Days") {
-                    controller.exportLastSevenDays(format: selectedExportFormat.coreFormat)
+                    controller.exportLastSevenDays(
+                        format: selectedExportFormat.coreFormat,
+                        redaction: selectedExportRedaction.coreRedaction
+                    )
                 }
 
                 TextField("From", text: $exportStartDate)
@@ -191,11 +203,20 @@ struct SettingsView: View {
         ExportFormatSelection(rawValue: exportFormat) ?? .zip
     }
 
+    private var selectedExportRedaction: ExportRedactionSelection {
+        ExportRedactionSelection(rawValue: exportRedaction) ?? .basic
+    }
+
     private func exportSelectedRange() {
         do {
             let range = try TypeMarkDateRange(from: exportStartDate, through: exportEndDate)
             exportRangeError = nil
-            controller.export(from: range.startDate, through: range.endDate, format: selectedExportFormat.coreFormat)
+            controller.export(
+                from: range.startDate,
+                through: range.endDate,
+                format: selectedExportFormat.coreFormat,
+                redaction: selectedExportRedaction.coreRedaction
+            )
         } catch {
             exportRangeError = error.localizedDescription
         }
@@ -240,6 +261,31 @@ private enum ExportFormatSelection: String, CaseIterable, Identifiable {
             return .zip
         case .markdown:
             return .markdown
+        }
+    }
+}
+
+private enum ExportRedactionSelection: String, CaseIterable, Identifiable {
+    case basic
+    case none
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .basic:
+            return "Redacted"
+        case .none:
+            return "Original"
+        }
+    }
+
+    var coreRedaction: ExportRedaction {
+        switch self {
+        case .basic:
+            return .basic
+        case .none:
+            return .none
         }
     }
 }
