@@ -16,7 +16,7 @@ if ! rg -q "MenuBarExtra" "$APP_SOURCE"; then
   exit 1
 fi
 
-for item in "Pause Recording" "Open Today's Log" "Open Logs Folder" "Settings" "Quit"; do
+for item in "Pause Recording" "Open Today's Log" "Open Logs Folder" "Request Permission" "Open Privacy Settings" "Settings" "Quit"; do
   if ! rg -q "$item" "$APP_SOURCE"; then
     echo "App shell guard failed: missing menu item '$item'." >&2
     exit 1

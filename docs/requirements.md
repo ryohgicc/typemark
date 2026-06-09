@@ -3,7 +3,7 @@
 TypeMark v1 is a macOS-native menu bar app for local typing journals and productivity analysis. It captures the user's own keyboard input with explicit system permissions, reconstructs text in memory, filters sensitive content locally, and writes human-readable Markdown logs under `~/Documents/TypeMark/`.
 
 ## V1 Requirements
-- The app must expose visible menu bar controls for recording, pausing, opening today's log, opening the logs folder, settings, and quit.
+- The app must expose visible menu bar controls for recording, pausing, requesting Accessibility permission, opening privacy settings, opening today's log, opening the logs folder, settings, and quit.
 - The app must expose runtime status for last input, last save, saved word count, and recent write/export errors.
 - Settings must expose local data health for log, stats, export, and latest-log state.
 - Settings must expose current-month productivity and privacy stats, including filtered and skipped segment counts.
@@ -122,7 +122,7 @@ swift run typemark stats --month 2024-01
 
 Runtime logs are written under `~/Documents/TypeMark/`. During local development, if that path is the source checkout on a case-insensitive filesystem, TypeMark automatically uses `~/Documents/TypeMark Logs/` instead. Use the menu bar extra to pause recording, open today's log, open the logs folder, or export the last seven days as a redacted ZIP.
 
-When launching the app bundle for the first time, open Settings from the menu bar item and grant Accessibility permission in macOS Privacy & Security. The app runs as a menu bar utility and does not show a Dock icon.
+When launching the app bundle for the first time, use `Request Permission` from the menu bar item, then enable TypeMark in macOS Privacy & Security > Accessibility. The app runs as a menu bar utility and does not show a Dock icon.
 Use `Write Diagnostic Sample` to verify the local log pipeline without relying on global keyboard permission.
 After granting Accessibility permission, use `scripts/capture_smoke.sh` for a repeatable global capture and quit-save smoke test. Use `typemark doctor` when the smoke test fails to identify the current blocker.
 Use `docs/manual-qa.md` for the full manual validation checklist covering Accessibility permission, capture, pause/resume, privacy skips, redaction, export, cleanup, and quit-save behavior.

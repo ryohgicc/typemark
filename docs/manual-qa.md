@@ -46,9 +46,9 @@ TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs" dist/TypeMark.app/Contents/Reso
 ```
 
 ## Accessibility Permission
-- Open TypeMark Settings from the menu bar.
+- Open the TypeMark menu bar item.
 - Click `Request Permission`.
-- Open macOS Privacy & Security > Accessibility.
+- If needed, click `Open Privacy Settings` or open macOS Privacy & Security > Accessibility.
 - Enable TypeMark. If TypeMark was already open, quit and reopen the app bundle.
 - Return to TypeMark Settings and click `Refresh`.
 - Expected: Settings shows `Input permission granted`. Returning to the app should refresh this automatically; `Refresh` is the fallback check.

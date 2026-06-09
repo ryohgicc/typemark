@@ -28,6 +28,18 @@ struct TypeMarkApp: App {
                 Text(error)
             }
 
+            if !controller.hasInputPermission {
+                Divider()
+
+                Button("Request Permission") {
+                    controller.requestInputPermission()
+                }
+
+                Button("Open Privacy Settings") {
+                    controller.openPrivacySettings()
+                }
+            }
+
             Divider()
 
             Button(controller.isRecording ? "Pause Recording" : "Resume Recording") {

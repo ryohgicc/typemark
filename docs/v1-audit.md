@@ -21,7 +21,7 @@ This audit maps the v1 requirements to current evidence in the repository. Autom
 
 | Requirement | Status | Evidence |
 |---|---:|---|
-| Explicit Accessibility permission flow | Manual QA Required | `InputMonitor.hasPermission`, `InputMonitor.requestPermission`; `docs/manual-qa.md` |
+| Explicit Accessibility permission flow | Verified + Manual QA Required | `InputMonitor.hasPermission`, `InputMonitor.requestPermission`; `Request Permission` and `Open Privacy Settings` menu items in `TypeMarkApp.swift`; `docs/manual-qa.md` |
 | Global keyboard listening | Manual QA Required | `NSEvent.addGlobalMonitorForEvents(matching: .keyDown)` in `Sources/TypeMarkApp/InputMonitor.swift`; `scripts/capture_smoke.sh`; `docs/manual-qa.md` Capture Test |
 | Recording can pause/resume from menu bar | Verified + Manual QA Required | `toggleRecording()` in `MenuBarController`; `pausingPreventsNewTextFromBeingRecorded()` test; manual pause/resume checklist |
 | Does not persist raw key events | Verified | Recorder accepts `TextInput` and only writes reconstructed `TextSegment.text`; no raw event persistence APIs |
@@ -64,7 +64,7 @@ This audit maps the v1 requirements to current evidence in the repository. Autom
 
 | Requirement | Status | Evidence |
 |---|---:|---|
-| Menu controls: pause/resume, open today, logs folder, settings, quit | Verified + Manual QA Required | `Sources/TypeMarkApp/TypeMarkApp.swift`; `docs/manual-qa.md` |
+| Menu controls: pause/resume, request permission, privacy settings, open today, logs folder, settings, quit | Verified + Manual QA Required | `Sources/TypeMarkApp/TypeMarkApp.swift`; `scripts/check_app_shell.sh`; `docs/manual-qa.md` |
 | Settings show runtime status | Verified | `SettingsView` Runtime Status |
 | Settings show local data health | Verified | `TypeMarkHealthStore`; `HealthStoreTests`; `latestLogUsesLogDateRatherThanModificationTime()`; `SettingsView` Local Data |
 | Settings show current-month stats, filtered/skipped counts | Verified | `MenuBarController.currentMonthSummary`; `SettingsView` Current Month |

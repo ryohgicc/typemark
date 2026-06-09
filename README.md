@@ -26,7 +26,7 @@ Or build, launch, and print the active data directory in one step:
 scripts/run_app.sh
 ```
 
-On first launch, open TypeMark Settings from the menu bar item and grant Accessibility permission in macOS Privacy & Security.
+On first launch, use `Request Permission` from the TypeMark menu bar item, then enable TypeMark in macOS Privacy & Security > Accessibility.
 When you return to TypeMark after granting permission, the app refreshes its permission state automatically; if macOS still shows the old state, quit and reopen the app bundle.
 Use `Write Diagnostic Sample` before and after granting permission to confirm the local log pipeline is working.
 Use [docs/manual-qa.md](docs/manual-qa.md) for the full local macOS validation checklist.
