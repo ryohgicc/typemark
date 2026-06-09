@@ -54,7 +54,6 @@ public struct PrivacyFilter: Sendable {
             (#"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b"#, "[REDACTED:token]"),
             (#"(?i)\b(api[_-]?key|access[_-]?token|secret|token)\s*[:=]\s*['"]?[A-Za-z0-9_\-./+=]{8,}['"]?"#, "$1=[REDACTED:secret]"),
             (#"(?i)\b(password|passwd|pwd)\s*[:=]\s*['"]?[^ \n\t'"]{4,}['"]?"#, "$1=[REDACTED:secret]"),
-            (#"\b(?:\d[ -]*?){13,19}\b"#, "[REDACTED:card]"),
             (#"(?i)([?&](?:token|key|secret|password|api_key)=)[^&\s]+"#, "$1[REDACTED:secret]")
         ]
 
@@ -63,6 +62,10 @@ public struct PrivacyFilter: Sendable {
             filtered = output.text
             count += output.filteredCount
         }
+
+        let cardOutput = redactCardNumbers(in: filtered)
+        filtered = cardOutput.text
+        count += cardOutput.filteredCount
 
         let phoneOutput = redactPhoneNumbers(in: filtered)
         filtered = phoneOutput.text
@@ -83,6 +86,48 @@ public struct PrivacyFilter: Sendable {
         return PrivacyFilterResult(text: filtered, filteredCount: matches.count)
     }
 
+    private func redactCardNumbers(in text: String) -> PrivacyFilterResult {
+        let pattern = #"\b(?:\d[ -]*?){13,19}\b"#
+        guard let regex = try? NSRegularExpression(pattern: pattern) else {
+            return PrivacyFilterResult(text: text, filteredCount: 0)
+        }
+
+        let range = NSRange(text.startIndex..<text.endIndex, in: text)
+        let matches = regex.matches(in: text, range: range)
+            .filter { match in
+                guard let matchRange = Range(match.range, in: text) else { return false }
+                let digits = text[matchRange].filter(\.isNumber).compactMap(\.wholeNumberValue)
+                return (13...19).contains(digits.count) && passesLuhn(digits)
+            }
+
+        var filtered = text
+        for match in matches.reversed() {
+            guard let matchRange = Range(match.range, in: filtered) else { continue }
+            filtered.replaceSubrange(matchRange, with: "[REDACTED:card]")
+        }
+
+        return PrivacyFilterResult(text: filtered, filteredCount: matches.count)
+    }
+
+    private func passesLuhn(_ digits: [Int]) -> Bool {
+        var sum = 0
+        var shouldDouble = false
+
+        for digit in digits.reversed() {
+            var value = digit
+            if shouldDouble {
+                value *= 2
+                if value > 9 {
+                    value -= 9
+                }
+            }
+            sum += value
+            shouldDouble.toggle()
+        }
+
+        return sum % 10 == 0
+    }
+
     private func redactPhoneNumbers(in text: String) -> PrivacyFilterResult {
         let pattern = #"(?<![\d-])\+?\d[\d ()-]{7,}\d(?![\d-])"#
         guard let regex = try? NSRegularExpression(pattern: pattern) else {
@@ -95,7 +140,8 @@ public struct PrivacyFilter: Sendable {
                 guard let matchRange = Range(match.range, in: text) else { return false }
                 let candidate = String(text[matchRange])
                 let digitCount = candidate.filter(\.isNumber).count
-                return candidate.contains("+") || digitCount >= 10
+                let hasPhoneSeparator = candidate.contains(" ") || candidate.contains("(") || candidate.contains(")")
+                return candidate.contains("+") || (hasPhoneSeparator && digitCount >= 10)
             }
 
         var filtered = text

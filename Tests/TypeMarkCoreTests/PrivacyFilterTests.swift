@@ -78,4 +78,16 @@ struct PrivacyFilterTests {
         #expect(!result.text.contains("4111 1111 1111 1111"))
         #expect(result.text.contains("[REDACTED:card]"))
     }
+
+    @Test func cardRedactionUsesChecksumToAvoidLongNumberFalsePositives() {
+        let filter = PrivacyFilter()
+        let text = "timestamp 1704067200000 order 1234567890123 card 4111 1111 1111 1111"
+
+        let result = filter.filter(text)
+
+        #expect(result.text.contains("1704067200000"))
+        #expect(result.text.contains("1234567890123"))
+        #expect(!result.text.contains("4111 1111 1111 1111"))
+        #expect(result.text.contains("[REDACTED:card]"))
+    }
 }
