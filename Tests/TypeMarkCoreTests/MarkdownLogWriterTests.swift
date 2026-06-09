@@ -38,6 +38,56 @@ struct MarkdownLogWriterTests {
         #expect(markdown.contains("hello world"))
     }
 
+    @Test func dailyMarkdownQuotesAppDistributionKeys() throws {
+        let temporaryDirectory = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let writer = MarkdownLogWriter(rootDirectory: temporaryDirectory)
+        let day = Date(timeIntervalSince1970: 1_704_067_200)
+        let stats = DailyStats(
+            date: day,
+            wordCount: 0,
+            activeMinutes: 3,
+            appDistribution: [
+                "Visual Studio Code": 2,
+                "Foo: Bar": 1
+            ],
+            longestInputSessionSeconds: 60,
+            pauseDurationSeconds: 0,
+            filteredSegmentCount: 0
+        )
+
+        let url = try writer.writeDailyLog(date: day, segments: [], stats: stats)
+        let markdown = try String(contentsOf: url, encoding: .utf8)
+
+        #expect(markdown.contains("  \"Visual Studio Code\": 2"))
+        #expect(markdown.contains("  \"Foo: Bar\": 1"))
+        #expect(!markdown.contains("  Visual Studio Code: 2"))
+        #expect(!markdown.contains("  Foo: Bar: 1"))
+    }
+
+    @Test func dailyMarkdownEscapesQuotedAppDistributionKeys() throws {
+        let temporaryDirectory = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let writer = MarkdownLogWriter(rootDirectory: temporaryDirectory)
+        let day = Date(timeIntervalSince1970: 1_704_067_200)
+        let stats = DailyStats(
+            date: day,
+            wordCount: 0,
+            activeMinutes: 1,
+            appDistribution: [
+                #"Dev "Preview" \ Beta"#: 1
+            ],
+            longestInputSessionSeconds: 60,
+            pauseDurationSeconds: 0,
+            filteredSegmentCount: 0
+        )
+
+        let url = try writer.writeDailyLog(date: day, segments: [], stats: stats)
+        let markdown = try String(contentsOf: url, encoding: .utf8)
+
+        #expect(markdown.contains(#"  "Dev \"Preview\" \\ Beta": 1"#))
+    }
+
     @Test func emptySegmentWritePreservesExistingDailyMarkdown() throws {
         let temporaryDirectory = FileManager.default.temporaryDirectory
             .appendingPathComponent(UUID().uuidString, isDirectory: true)

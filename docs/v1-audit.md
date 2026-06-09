@@ -54,7 +54,7 @@ This audit maps the v1 requirements to current evidence in the repository. Autom
 |---|---:|---|
 | Daily Markdown logs named `YYYY-MM-DD.md` | Verified | `MarkdownLogWriterTests`; `TypeMarkRecorderTests` |
 | Monthly stats JSON under `stats/YYYY-MM.json` | Verified | `StatsStore`; `writesMonthlyStatsJson()` |
-| Markdown front matter includes productivity and privacy stats | Verified | `dailyMarkdownIncludesFrontMatterAndAppSections()`; `MarkdownLogWriter` |
+| Markdown front matter includes productivity and privacy stats | Verified | `dailyMarkdownIncludesFrontMatterAndAppSections()`; `dailyMarkdownQuotesAppDistributionKeys()`; `dailyMarkdownEscapesQuotedAppDistributionKeys()`; `MarkdownLogWriter` |
 | Empty saves preserve existing logs/stats | Verified | `emptySegmentWritePreservesExistingDailyMarkdown()`; `emptyStatsDoesNotReplaceExistingSameDayStats()` |
 | Restart-like non-empty saves append/increment | Verified | `nonEmptySegmentWriteAppendsToExistingDailyMarkdown()`; `sameDayStatsMergeAsIncrementWhenBothExistingAndNewAreNonEmpty()` |
 | Monthly stats preserve other days | Verified | `monthlyStatsPreservesExistingDaysAndReplacesMatchingDay()` |

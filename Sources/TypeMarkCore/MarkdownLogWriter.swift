@@ -74,11 +74,18 @@ public struct MarkdownLogWriter: Sendable {
         ]
 
         for app in stats.appDistribution.keys.sorted() {
-            lines.append("  \(app): \(stats.appDistribution[app, default: 0])")
+            lines.append("  \(yamlQuoted(app)): \(stats.appDistribution[app, default: 0])")
         }
 
         lines.append("---")
         return lines.joined(separator: "\n")
+    }
+
+    private func yamlQuoted(_ value: String) -> String {
+        let escaped = value
+            .replacingOccurrences(of: "\\", with: "\\\\")
+            .replacingOccurrences(of: "\"", with: "\\\"")
+        return "\"\(escaped)\""
     }
 
     private func renderBody(segments: [TextSegment]) -> String {
