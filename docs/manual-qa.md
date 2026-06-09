@@ -25,6 +25,18 @@ open dist/TypeMark.app
 scripts/run_app.sh
 ```
 
+- To open TypeMark and macOS Accessibility settings together:
+
+```bash
+TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs" scripts/permission_setup.sh
+```
+
+- To wait for permission and then run capture smoke automatically:
+
+```bash
+TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs" scripts/permission_setup.sh --run-smoke
+```
+
 - `scripts/check_app_shell.sh` verifies `MenuBarExtra`, required menu items, and `LSUIElement` no-Dock configuration.
 - Visually confirm the menu bar item appears after launch.
 - Confirm the active data directory:

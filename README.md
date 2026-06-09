@@ -38,6 +38,13 @@ To prepare a local manual QA run, build and launch the app, write a diagnostic s
 TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs" scripts/prepare_manual_qa.sh
 ```
 
+To open the Accessibility permission flow and optionally wait for permission before running capture smoke:
+
+```bash
+TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs" scripts/permission_setup.sh
+TYPEMARK_ROOT="$HOME/Documents/TypeMark QA Logs" scripts/permission_setup.sh --run-smoke
+```
+
 ## Logs And Export
 
 Print the active log directory:

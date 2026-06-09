@@ -18,6 +18,10 @@ swift build -Xswiftc -gnone
 scripts/check_no_network.sh
 scripts/check_app_shell.sh
 scripts/prepare_manual_qa.sh --dry-run
+scripts/permission_setup.sh --bad-option >/dev/null 2>&1 && {
+  echo "permission_setup.sh accepted an invalid option." >&2
+  exit 1
+}
 scripts/acceptance_cli.sh
 scripts/build_app.sh
 codesign --verify --deep --strict dist/TypeMark.app
