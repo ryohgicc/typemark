@@ -59,13 +59,14 @@ public struct TypeMarkHealthStore {
         guard fileManager.fileExists(atPath: rootDirectory.path) else { return nil }
         return try fileManager.contentsOfDirectory(
             at: rootDirectory,
-            includingPropertiesForKeys: [.contentModificationDateKey]
+            includingPropertiesForKeys: nil
         )
-        .filter { $0.pathExtension == "md" }
+        .filter { url in
+            url.pathExtension == "md" &&
+                TypeMarkDateFormatting.dayFormatter.date(from: url.deletingPathExtension().lastPathComponent) != nil
+        }
         .max { lhs, rhs in
-            let lhsDate = (try? lhs.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
-            let rhsDate = (try? rhs.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
-            return lhsDate < rhsDate
+            lhs.deletingPathExtension().lastPathComponent < rhs.deletingPathExtension().lastPathComponent
         }
     }
 }
