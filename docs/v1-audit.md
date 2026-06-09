@@ -92,6 +92,7 @@ Run these before handing the build to a user:
 
 ```bash
 scripts/check_no_network.sh
+scripts/acceptance_cli.sh
 scripts/verify.sh
 scripts/verify.sh --launch-smoke
 ```

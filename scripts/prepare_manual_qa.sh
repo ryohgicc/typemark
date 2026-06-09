@@ -38,8 +38,9 @@ fi
 scripts/build_app.sh >/dev/null
 open "$APP_PATH"
 
-diagnostic_log="$(swift run typemark diagnose)"
-health_output="$(swift run typemark health)"
+TYPEMARK_CLI="$APP_PATH/Contents/Resources/typemark"
+diagnostic_log="$("$TYPEMARK_CLI" diagnose)"
+health_output="$("$TYPEMARK_CLI" health)"
 data_directory="$(printf '%s\n' "$health_output" | sed -n 's/^root=//p')"
 
 cat >"$RESULT_FILE" <<EOF

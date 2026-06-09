@@ -93,6 +93,7 @@ swift run typemark stats --month 2024-01
 ```
 
 Logs default to `~/Documents/TypeMark/`. In this development checkout, TypeMark may use `~/Documents/TypeMark Logs/` to avoid colliding with the source directory on case-insensitive filesystems.
+For isolated development or acceptance checks, set `TYPEMARK_ROOT=/path/to/logs` before running the `typemark` CLI.
 
 ## Verify
 

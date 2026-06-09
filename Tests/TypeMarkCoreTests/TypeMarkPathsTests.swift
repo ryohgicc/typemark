@@ -34,6 +34,19 @@ struct TypeMarkPathsTests {
         #expect(root.path == sandbox.documents.appendingPathComponent("TypeMark Logs", isDirectory: true).path)
     }
 
+    @Test func defaultRootDirectoryUsesEnvironmentOverrideWhenPresent() throws {
+        let sandbox = try makeSandbox()
+        let override = sandbox.root.appendingPathComponent("Custom Logs", isDirectory: true)
+
+        let root = TypeMarkPaths.defaultRootDirectory(
+            environment: ["TYPEMARK_ROOT": override.path],
+            fileManager: sandbox.fileManager,
+            documentsDirectory: sandbox.documents
+        )
+
+        #expect(root.path == override.path)
+    }
+
     private func makeSandbox() throws -> PathSandbox {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         let documents = root.appendingPathComponent("Documents", isDirectory: true)

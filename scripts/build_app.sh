@@ -12,8 +12,8 @@ INFO_PLIST="$ROOT_DIR/Resources/TypeMarkApp/Info.plist"
 
 cd "$ROOT_DIR"
 
-swift build -c "$CONFIGURATION" --product TypeMarkApp
-swift build -c "$CONFIGURATION" --product typemark
+swift build -c "$CONFIGURATION" -Xswiftc -gnone --product TypeMarkApp
+swift build -c "$CONFIGURATION" -Xswiftc -gnone --product typemark
 
 rm -rf "$APP_DIR"
 mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
