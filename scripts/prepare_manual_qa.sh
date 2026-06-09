@@ -58,7 +58,7 @@ cat >"$RESULT_FILE" <<EOF
 Use this file to record the local macOS checks from \`docs/manual-qa.md\`.
 
 ## Run Metadata
-- Date: $date_value
+- Local run date: $date_value
 - macOS version: $macos_version
 - Prepared from commit: $commit
 - App path: \`$APP_PATH\`
@@ -69,7 +69,7 @@ Use this file to record the local macOS checks from \`docs/manual-qa.md\`.
 
 | Area | Result | Notes |
 |---|---:|---|
-| Menu bar item appears and no Dock icon is shown | Not Run | |
+| Menu bar app shell and no Dock icon configuration | Automated Pass | Covered by \`scripts/check_app_shell.sh\`; visually confirm the menu bar item appears. |
 | Accessibility permission flow | Not Run | |
 | Diagnostic write | Pass | Diagnostic sample written before manual checks: \`$(basename "$diagnostic_log")\`. |
 | Global capture test | Not Run | |

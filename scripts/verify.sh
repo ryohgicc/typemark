@@ -16,6 +16,7 @@ cd "$ROOT_DIR"
 swift test -Xswiftc -gnone
 swift build -Xswiftc -gnone
 scripts/check_no_network.sh
+scripts/check_app_shell.sh
 scripts/prepare_manual_qa.sh --dry-run
 scripts/acceptance_cli.sh
 scripts/build_app.sh

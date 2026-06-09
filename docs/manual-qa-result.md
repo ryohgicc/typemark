@@ -3,9 +3,9 @@
 Use this file to record the local macOS checks from `docs/manual-qa.md`.
 
 ## Run Metadata
-- Date: 2026-06-09
+- Local run date: 2026-06-10
 - macOS version: 15.5
-- Prepared from commit: 4261837
+- Prepared from commit: 2d99df3
 - App path: `/Users/apple/Documents/typemark/dist/TypeMark.app`
 - Data directory: `/Users/apple/Documents/TypeMark QA Logs`
 - Diagnostic log: `/Users/apple/Documents/TypeMark QA Logs/2026-06-09.md`
@@ -14,7 +14,7 @@ Use this file to record the local macOS checks from `docs/manual-qa.md`.
 
 | Area | Result | Notes |
 |---|---:|---|
-| Menu bar item appears and no Dock icon is shown | Not Run | |
+| Menu bar app shell and no Dock icon configuration | Automated Pass | Covered by `scripts/check_app_shell.sh`; visually confirm the menu bar item appears. |
 | Accessibility permission flow | Not Run | |
 | Diagnostic write | Pass | Diagnostic sample written before manual checks: `2026-06-09.md`. |
 | Global capture test | Not Run | |

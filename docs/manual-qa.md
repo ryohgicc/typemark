@@ -25,7 +25,8 @@ open dist/TypeMark.app
 scripts/run_app.sh
 ```
 
-- Confirm the menu bar item appears and no Dock icon is shown.
+- `scripts/check_app_shell.sh` verifies `MenuBarExtra`, required menu items, and `LSUIElement` no-Dock configuration.
+- Visually confirm the menu bar item appears after launch.
 - Confirm the active data directory:
 
 ```bash

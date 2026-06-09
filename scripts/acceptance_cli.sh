@@ -22,9 +22,9 @@ if [[ "$log_path" != "$TYPEMARK_ROOT/"* ]]; then
   exit 1
 fi
 
-today="$(date +%Y-%m-%d)"
-month="$(date +%Y-%m)"
-log_file="$TYPEMARK_ROOT/$today.md"
+log_file="$log_path"
+today="$(basename "$log_file" .md)"
+month="${today%-*}"
 stats_file="$TYPEMARK_ROOT/stats/$month.json"
 
 if ! rg -q "TypeMark diagnostic sample" "$log_file"; then
