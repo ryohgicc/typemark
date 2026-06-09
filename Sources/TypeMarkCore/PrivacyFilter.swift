@@ -55,8 +55,7 @@ public struct PrivacyFilter: Sendable {
             (#"(?i)\b(api[_-]?key|access[_-]?token|secret|token)\s*[:=]\s*['"]?[A-Za-z0-9_\-./+=]{8,}['"]?"#, "$1=[REDACTED:secret]"),
             (#"(?i)\b(password|passwd|pwd)\s*[:=]\s*['"]?[^ \n\t'"]{4,}['"]?"#, "$1=[REDACTED:secret]"),
             (#"\b(?:\d[ -]*?){13,19}\b"#, "[REDACTED:card]"),
-            (#"(?i)([?&](?:token|key|secret|password|api_key)=)[^&\s]+"#, "$1[REDACTED:secret]"),
-            (#"\b(?:\+?\d[\d -]{8,}\d)\b"#, "[REDACTED:phone]")
+            (#"(?i)([?&](?:token|key|secret|password|api_key)=)[^&\s]+"#, "$1[REDACTED:secret]")
         ]
 
         for (pattern, replacement) in replacements {
@@ -64,6 +63,10 @@ public struct PrivacyFilter: Sendable {
             filtered = output.text
             count += output.filteredCount
         }
+
+        let phoneOutput = redactPhoneNumbers(in: filtered)
+        filtered = phoneOutput.text
+        count += phoneOutput.filteredCount
 
         return PrivacyFilterResult(text: filtered, filteredCount: count)
     }
@@ -76,6 +79,30 @@ public struct PrivacyFilter: Sendable {
         let range = NSRange(text.startIndex..<text.endIndex, in: text)
         let matches = regex.matches(in: text, range: range)
         let filtered = regex.stringByReplacingMatches(in: text, range: range, withTemplate: replacement)
+
+        return PrivacyFilterResult(text: filtered, filteredCount: matches.count)
+    }
+
+    private func redactPhoneNumbers(in text: String) -> PrivacyFilterResult {
+        let pattern = #"(?<![\d-])\+?\d[\d ()-]{7,}\d(?![\d-])"#
+        guard let regex = try? NSRegularExpression(pattern: pattern) else {
+            return PrivacyFilterResult(text: text, filteredCount: 0)
+        }
+
+        let range = NSRange(text.startIndex..<text.endIndex, in: text)
+        let matches = regex.matches(in: text, range: range)
+            .filter { match in
+                guard let matchRange = Range(match.range, in: text) else { return false }
+                let candidate = String(text[matchRange])
+                let digitCount = candidate.filter(\.isNumber).count
+                return candidate.contains("+") || digitCount >= 10
+            }
+
+        var filtered = text
+        for match in matches.reversed() {
+            guard let matchRange = Range(match.range, in: filtered) else { continue }
+            filtered.replaceSubrange(matchRange, with: "[REDACTED:phone]")
+        }
 
         return PrivacyFilterResult(text: filtered, filteredCount: matches.count)
     }

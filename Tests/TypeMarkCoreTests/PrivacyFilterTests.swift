@@ -53,4 +53,29 @@ struct PrivacyFilterTests {
         #expect(!result.text.contains("AKIA1234567890ABCDEF"))
         #expect(result.text.contains("[REDACTED:token]"))
     }
+
+    @Test func datesTimesAndVersionsAreNotRedactedAsPhoneNumbers() {
+        let filter = PrivacyFilter()
+        let text = "date 2024-01-01 time 10:30 version 1.2.3 phone +1 415 555 0199"
+
+        let result = filter.filter(text)
+
+        #expect(result.text.contains("2024-01-01"))
+        #expect(result.text.contains("10:30"))
+        #expect(result.text.contains("1.2.3"))
+        #expect(!result.text.contains("+1 415 555 0199"))
+        #expect(result.text.contains("[REDACTED:phone]"))
+    }
+
+    @Test func cardLikeRedactionDoesNotRemoveDashedDates() {
+        let filter = PrivacyFilter()
+        let text = "range 2024-01-01 to 2024-01-07 card 4111 1111 1111 1111"
+
+        let result = filter.filter(text)
+
+        #expect(result.text.contains("2024-01-01"))
+        #expect(result.text.contains("2024-01-07"))
+        #expect(!result.text.contains("4111 1111 1111 1111"))
+        #expect(result.text.contains("[REDACTED:card]"))
+    }
 }
